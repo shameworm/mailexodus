@@ -114,9 +114,9 @@ export function MigrationArticle({ pair }: { pair: MigrationPair }) {
             </ol>
 
             <div className="report-card callout">
-              <span className="label">sequenzy note</span>
-              <h3>{pair.to.slug === "sequenzy" ? "native sequence output" : "keep a clean fallback"}</h3>
-              <p>{pair.sequenzyNote}</p>
+              <span className="label">destination note</span>
+              <h3>{pair.to.slug === "sequenzy" ? "first write adapter" : "planned destination adapter"}</h3>
+              <p>{pair.destinationNote}</p>
             </div>
 
             <span className="eyebrow mint" id="script">

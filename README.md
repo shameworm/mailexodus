@@ -2,7 +2,7 @@
 
 Landing site, public migration pages, CLI package, MCP server, and agent skill for mailexodus.
 
-mailexodus helps teams migrate between email platforms without rebuilding every flow by hand. It reads platform APIs, normalizes contacts, segments, templates, and automations into a portable schema, then renders a destination plan. Sequenzy is supported as a first-class destination, but the project is intentionally platform-agnostic.
+mailexodus helps teams migrate between email platforms without rebuilding every flow by hand. It reads platform APIs, normalizes contacts, segments, templates, and automations into a portable schema, then renders a destination plan. The project is intentionally platform-agnostic; destination adapters can share the same normalized source model.
 
 ## App
 
@@ -22,7 +22,7 @@ Key routes:
 
 ## Package
 
-The npm package lives in `packages/mailexodus`. CLI and MCP implementation source is TypeScript in `packages/mailexodus/src`, compiled to `dist` before packing or publishing.
+The npm package lives in `packages/mailexodus` in this repo. CLI, MCP, and skill source are included here; they are not separate repositories. CLI and MCP implementation source is TypeScript in `packages/mailexodus/src`, compiled to `dist` before packing or publishing.
 
 ```bash
 pnpm --filter mailexodus build

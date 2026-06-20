@@ -1,6 +1,6 @@
 ---
 name: mailexodus
-description: Plan and dry-run migrations between email platforms with the mailexodus CLI or MCP server. Use when a user wants to move contacts, segments, templates, campaigns, flows, or lifecycle automations between tools such as Klaviyo, Customer.io, Mailchimp, ActiveCampaign, Brevo, MailerLite, HubSpot, Loops, SendGrid, or Sequenzy.
+description: Plan and dry-run migrations between email platforms with the mailexodus CLI or MCP server. Use when a user wants to move contacts, segments, templates, campaigns, flows, or lifecycle automations between tools such as Klaviyo, Customer.io, Mailchimp, ActiveCampaign, Brevo, MailerLite, HubSpot, Loops, SendGrid, or another email platform.
 ---
 
 # mailexodus
@@ -41,6 +41,6 @@ Available tools:
 - `dry_run_migration`
 - `show_schema`
 
-## Sequenzy
+## Destination Adapters
 
-When Sequenzy is the destination, call out that mailexodus renders campaigns, sequences, segments, and agent-readable review notes in Sequenzy's native model.
+Call out destination support exactly. The preview package has a first write adapter, while other destinations can still use the portable schema and dry-run report until production write support is implemented.

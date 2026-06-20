@@ -872,11 +872,6 @@ a {
   background: var(--ink-2);
 }
 
-.alt-item.promoted {
-  border-color: rgba(95, 210, 174, 0.36);
-  background: linear-gradient(180deg, var(--mint-soft), var(--ink-2));
-}
-
 .alt-item h3 {
   margin: 0 0 10px;
   font-family: var(--font-display);

@@ -36,8 +36,9 @@ export default function TermsPage() {
               <p>
                 These terms apply to the mailexodus public website, documentation, generated
                 migration pages, npm package, MCP server, and bundled agent skill. The open source
-                code is provided under the repository license. Provider platforms, Vercel, npm,
-                GitHub, and Sequenzy each have their own terms for their services.
+                code is provided under the repository license. Provider platforms, hosting
+                providers, package registries, and source control platforms each have their own
+                terms for their services.
               </p>
 
               <span className="eyebrow mint" id="migration">{"// migration use"}</span>
@@ -77,9 +78,8 @@ export default function TermsPage() {
                 or confidential campaign material in public contributions.
               </p>
               <p>
-                For support, open a public issue for non-sensitive questions or contact the
-                Sequenzy team through the usual Sequenzy support channel for private operational
-                topics.
+                For support, open a public issue for non-sensitive questions or use the contact
+                channel listed by the project maintainers for private operational topics.
               </p>
             </article>
           </div>

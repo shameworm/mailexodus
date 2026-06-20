@@ -417,7 +417,7 @@ export const providerCoverage = [
     "docs": "Klaviyo API (https://developers.klaviyo.com/en/reference/api_overview)",
     "connect": "In Klaviyo, create a private API key with read access to profiles, lists, segments, campaigns, templates, flows, and suppressions",
     "retrievable": "profiles; lists; segments; custom properties; suppressions; campaigns; templates; flows",
-    "mapping": "Profiles map to subscribers. Lists and segments map to their matching Sequenzy objects. Profile properties map to custom attributes. Campaigns, templates, and flow emails map to content items",
+    "mapping": "Profiles map to subscribers. Lists and segments map to their matching destination objects. Profile properties map to custom attributes. Campaigns, templates, and flow emails map to content items",
     "limitations": "Flow logic may need manual review before activation",
     "bestFor": "Klaviyo teams with subscriber data, campaigns, and automation branches that need a migration report before rebuild."
   },
@@ -715,7 +715,7 @@ export const providerCoverage = [
     "docs": "SendGrid API (https://www.twilio.com/docs/sendgrid/api-reference)",
     "connect": "In SendGrid, open Settings, API Keys, then create or copy a restricted API key with read access to Marketing Campaigns contacts, lists, designs, single sends, templates, automations, suppressions, and user profile details",
     "retrievable": "contacts; lists; segments; custom fields; suppressions; campaigns; templates; automations",
-    "mapping": "Contacts map to subscribers. Lists and segments map to matching Sequenzy resources. Custom fields map to attributes. Campaigns, templates, and automation emails map to content items",
+    "mapping": "Contacts map to subscribers. Lists and segments map to matching destination resources. Custom fields map to attributes. Campaigns, templates, and automation emails map to content items",
     "limitations": "Legacy and current Marketing Campaigns accounts may expose different endpoints",
     "bestFor": "SendGrid teams separating transactional templates and suppressions from lifecycle email operations."
   },
@@ -767,7 +767,7 @@ export const providerCoverage = [
       "reviewed case by case"
     ],
     "docs": "none specific in registry; review exports/API material case by case",
-    "connect": "Enter the provider name and an API token. The Sequenzy team will review it and help with the migration",
+    "connect": "Enter the provider name and an API token. the maintainers can review the provider and help define a migration path",
     "retrievable": "reviewed case by case",
     "mapping": "Contacts map to subscribers when email identity is present. Lists, tags, segments, suppressions, and content are mapped after export shape review",
     "limitations": "No provider-specific guarantees until review is complete",
@@ -792,9 +792,9 @@ export const providerCoverage = [
     "docs": "Sequenzy API and workspace operations",
     "connect": "Use Sequenzy API credentials or workspace connection once destination writes are enabled.",
     "retrievable": "campaigns; sequences; subscribers; lists; tags; segments; custom fields; inbox and agent workflow metadata",
-    "mapping": "mailexodus renders normalized provider data into Sequenzy subscribers, lists, segments, campaigns, sequences, and agent-readable review notes.",
+    "mapping": "mailexodus renders normalized provider data into destination subscribers, lists, segments, campaigns, sequences, and review notes.",
     "limitations": "Use a specialist transactional provider when raw infrastructure sending matters more than lifecycle operations.",
-    "bestFor": "Teams that want campaigns, sequences, subscriber operations, and agent-readable email workflows in one place."
+    "bestFor": "Teams that want campaigns, sequences, subscriber operations, and structured email workflows in one place."
   }
 ] as const satisfies readonly ProviderCoverage[];
 

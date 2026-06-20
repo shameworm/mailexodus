@@ -43,7 +43,7 @@ export default async function AlternativesPage({ params }: Props) {
   }
 
   const alternatives = getAlternativesFor(platform.slug);
-  const command = `npx mailexodus@latest migrate --from ${platform.slug} --to sequenzy --dry-run`;
+  const command = `npx mailexodus@latest info ${platform.slug}`;
   const coverage = getCoverageMatrix(platform);
 
   return (
@@ -116,13 +116,6 @@ export default async function AlternativesPage({ params }: Props) {
                       <span className="mk">+</span>
                       <div>Use the dry-run report to compare how each alternative handles your objects.</div>
                     </li>
-                    <li>
-                      <span className="mk">+</span>
-                      <div>
-                        Consider Sequenzy when you want campaigns, sequences, and agent-readable
-                        operations instead of another closed workflow map.
-                      </div>
-                    </li>
                   </ul>
                 </div>
               </div>
@@ -173,7 +166,7 @@ export default async function AlternativesPage({ params }: Props) {
               <h2>the alternatives list.</h2>
               <div className="listicle">
                 {alternatives.map((alternative, index) => (
-                  <section className={alternative.promoted ? "alt-item promoted" : "alt-item"} key={alternative.slug}>
+                  <section className="alt-item" key={alternative.slug}>
                     <span className="alt-rank">{String(index + 1).padStart(2, "0")}</span>
                     <div>
                       <h3>{alternative.name}</h3>
@@ -209,10 +202,8 @@ export default async function AlternativesPage({ params }: Props) {
                 </div>
               </div>
               <div className="text-links">
-                <Link href={`/migrating-from/${platform.slug}/to/sequenzy`}>
-                  migrating from {platform.name} to Sequenzy →
-                </Link>
-                <Link href="/migrations">see all migration pages →</Link>
+                <Link href="/migrations">compare migration routes for {platform.name} →</Link>
+                <Link href="/#coverage">see provider coverage →</Link>
               </div>
             </article>
           </div>

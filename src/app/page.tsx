@@ -64,8 +64,8 @@ export default function Home() {
             <h2>migrate from where, to where.</h2>
             <p className="body-lg">
               mailexodus reads provider APIs into one canonical shape, then renders a migration
-              report and Sequenzy destination plan. The source-side coverage is explicit before any
-              write happens.
+              report before any write happens. The source-side coverage is explicit, so operators
+              know what is portable and what still needs review.
             </p>
             <div className="moves-grid">
               <div className="mcol yes">
@@ -95,7 +95,7 @@ export default function Home() {
                     <span className="mk">+</span>
                     <div>
                       <b>Sequenzy</b>
-                      <span className="sub">native destination for campaigns, sequences, segments, and review notes</span>
+                      <span className="sub">first write adapter for campaigns, sequences, segments, and review notes</span>
                     </div>
                   </li>
                   <li>
@@ -365,12 +365,12 @@ export default function Home() {
             <span className="eyebrow">{"// adapters"}</span>
             <h2>bring your old tool.</h2>
             <p className="body-lg">
-              Read-side adapters available or in progress. The destination side is open too, with
-              first-class examples for Sequenzy.
+              Read-side adapters available or in progress. Destination adapters use the same
+              portable schema, so new write targets can be added without rewriting every source.
             </p>
             <div className="chips">
               {platforms.map((platform) => (
-                <Link className={platform.slug === "sequenzy" ? "chip pr" : "chip"} href="/migrations" key={platform.slug}>
+                <Link className="chip" href="/migrations" key={platform.slug}>
                   {platform.name.toLowerCase()}
                 </Link>
               ))}
@@ -386,9 +386,9 @@ export default function Home() {
             <span className="eyebrow mint">{"// public migration pages"}</span>
             <h2>popular paths are already mapped.</h2>
             <p className="body-lg">
-              Each route explains the source quirks, destination mapping, dry-run report, and where
-              Sequenzy fits if it is the target. There are also listicles for teams comparing
-              alternatives before they migrate.
+              Each route explains the source quirks, destination mapping, dry-run report, and the
+              unsupported objects that need operator review. There are also listicles for teams
+              comparing alternatives before they migrate.
             </p>
             <div className="migration-grid">
               {featured.map((pair) => (

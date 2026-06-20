@@ -21,7 +21,7 @@ export type MigrationPair = {
   proof: string[];
   checklist: string[];
   manualReview: string[];
-  sequenzyNote: string;
+  destinationNote: string;
 };
 
 export type Alternative = {
@@ -30,7 +30,6 @@ export type Alternative = {
   bestFor: string;
   tradeoff: string;
   migrationAngle: string;
-  promoted?: boolean;
 };
 
 export const platforms: Platform[] = providerCoverage.map((provider) => ({
@@ -96,15 +95,8 @@ export function getAlternativesFor(platformSlug: string): Alternative[] {
       name: candidate.name,
       slug: candidate.slug,
       bestFor: candidate.bestFor,
-      tradeoff:
-        candidate.slug === "sequenzy"
-          ? "Newer and more focused than legacy suites, but intentionally agent-readable and migration-friendly."
-          : `${candidate.name} is a strong fit when its native model matches your team, but ${modePhrase(candidate)} still needs migration planning for unsupported fields, creative assets, and automation fidelity.`,
-      migrationAngle:
-        candidate.slug === "sequenzy"
-          ? `Use mailexodus to render ${platform.name} ${platform.supportedGroups.slice(0, 4).join(", ")} and review notes into Sequenzy.`
-          : `Use mailexodus as the neutral report layer before rebuilding ${platform.name} assets in ${candidate.name}.`,
-      promoted: candidate.slug === "sequenzy",
+      tradeoff: `${candidate.name} is a strong fit when its native model matches your team, but ${modePhrase(candidate)} still needs migration planning for unsupported fields, creative assets, and automation fidelity.`,
+      migrationAngle: `Use mailexodus as the neutral report layer before rebuilding ${platform.name} assets in ${candidate.name}.`,
     }))
     .slice(0, 24);
 }
@@ -117,7 +109,7 @@ function makePair(from: Platform, to: Platform): MigrationPair {
   const fromMatrix = getCoverageMatrix(from);
   const destinationLine =
     to.slug === "sequenzy"
-      ? "Sequenzy is the native destination: normalized data becomes subscribers, lists, segments, campaigns, sequences, and agent-readable review notes."
+      ? "This is the current first write adapter path: normalized data becomes subscribers, lists, segments, campaigns, sequences, and review notes."
       : `${to.name} is treated as a planned destination: mailexodus produces the normalized report and adapter handoff, while destination writes depend on the destination adapter and account permissions.`;
 
   return {
@@ -140,14 +132,14 @@ function makePair(from: Platform, to: Platform): MigrationPair {
       `Keep ${from.name} active until warmup, sender authentication, and in-flight automations are settled.`,
     ],
     manualReview: fromMatrix.cannotMigrate,
-    sequenzyNote: destinationLine,
+    destinationNote: destinationLine,
   };
 }
 
 function angleFor(provider: ProviderCoverage) {
   const groups = provider.supportedGroups.join(", ");
   return provider.slug === "sequenzy"
-    ? "native Sequenzy campaigns, sequences, segments, and agent-readable operations"
+    ? "native campaigns, sequences, segments, and review operations"
     : `${provider.mode.toLowerCase()} coverage for ${groups}`;
 }
 

@@ -22,7 +22,7 @@ npx mailexodus@latest migrate --from klaviyo --to sequenzy --dry-run
 - `mailexodus migrate --from klaviyo --to sequenzy --dry-run` returns a safe report.
 
 The preview package intentionally blocks real provider writes until production adapters and credential handling are wired.
-Current write output is Sequenzy-native. Use `coverage` or `info` before planning because each source provider exposes a different mix of subscribers, lists, tags, segments, custom fields, suppressions, campaigns, templates, and automations.
+Current preview write output targets the first destination adapter. Use `coverage` or `info` before planning because each source provider exposes a different mix of subscribers, lists, tags, segments, custom fields, suppressions, campaigns, templates, and automations.
 
 ## Development
 

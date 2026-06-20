@@ -25,7 +25,7 @@ export default function MigrationsPage() {
             </p>
             <div className="chips">
               {platforms.map((platform) => (
-                <span className={platform.slug === "sequenzy" ? "chip pr" : "chip"} key={platform.slug}>
+                <span className="chip" key={platform.slug}>
                   {platform.name.toLowerCase()}
                 </span>
               ))}

@@ -69,8 +69,8 @@ export default function PrivacyPage() {
               <span className="eyebrow mint" id="contact">{"// contact"}</span>
               <h2>contact.</h2>
               <p>
-                For privacy questions, open an issue in the public repository or contact the
-                Sequenzy team through the usual Sequenzy support channel.
+                For privacy questions, open an issue in the public repository or use the contact
+                channel listed by the project maintainers.
               </p>
             </article>
           </div>

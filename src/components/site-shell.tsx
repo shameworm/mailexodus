@@ -28,8 +28,8 @@ export function SiteFooter() {
       <div className="wrap">
         <div className="foot-top">
           <p className="foot-note">
-            Built by the people behind <b>Sequenzy</b>. It migrates to any destination, including
-            ones that are not us. No lock-in means no lock-in.
+            Open source migration tooling for email teams. Inspect the source, run dry reports,
+            and keep a portable schema between platforms.
           </p>
           <nav className="foot-links">
             <a href="https://github.com/Sequenzy/mailexodus">github</a>

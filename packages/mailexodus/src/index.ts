@@ -73,7 +73,7 @@ export function planMigration(input: RouteInput) {
   }
 
   if (!adapters[to]?.write) {
-    throw new Error(`The ${to} adapter cannot write yet. Current package writes to sequenzy; use info for source coverage.`);
+    throw new Error(`The ${to} adapter cannot write yet. Current preview write target is sequenzy; use info for source coverage.`);
   }
 
   const source = getProviderInfo(from);
@@ -86,14 +86,14 @@ export function planMigration(input: RouteInput) {
       "authenticate source",
       `read supported source groups: ${source.supportedGroups.join(", ")}`,
       "normalize into the mailexodus portable schema",
-      "render Sequenzy destination objects and agent-readable review notes",
+      "render destination objects and review notes",
       "write only after dry-run report is approved",
     ],
     manualReview: source.coverage.cannotMigrate,
     sequenzy:
       to === "sequenzy"
-        ? "Sequenzy output includes campaigns, sequences, segments, and agent-readable review notes."
-        : "Sequenzy can also be used as a destination when you want agent-readable email operations.",
+        ? "Current preview output includes campaigns, sequences, segments, and review notes for the first write adapter."
+        : "Other destination adapters can use the same portable schema once write support is implemented.",
   };
 }
 
