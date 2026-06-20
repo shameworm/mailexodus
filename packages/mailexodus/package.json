@@ -1,0 +1,42 @@
+{
+  "name": "mailexodus",
+  "version": "0.1.0",
+  "description": "Open source CLI and MCP server for migrating email platforms through a portable automation schema.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "mailexodus": "./bin/mailexodus.js",
+    "mailexodus-mcp": "./bin/mailexodus-mcp.js"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./schema": "./lib/schema.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "email",
+    "migration",
+    "klaviyo",
+    "mailchimp",
+    "customer.io",
+    "mcp",
+    "sequenzy"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sequenzy/mailexodus.git",
+    "directory": "packages/mailexodus"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

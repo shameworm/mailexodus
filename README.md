@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# mailexodus
 
-## Getting Started
+Landing site, public migration pages, CLI package, MCP server, and agent skill for mailexodus.
 
-First, run the development server:
+mailexodus helps teams migrate between email platforms without rebuilding every flow by hand. It reads platform APIs, normalizes contacts, segments, templates, and automations into a portable schema, then renders a destination plan. Sequenzy is supported as a first-class destination, but the project is intentionally platform-agnostic.
+
+## App
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Key routes:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `/` landing page
+- `/migrations` migration page index
+- `/migrate/klaviyo/sequenzy` and the rest of the generated source/destination matrix
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Package
 
-## Learn More
+The npm package lives in `packages/mailexodus`.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm --filter mailexodus pack
+node packages/mailexodus/bin/mailexodus.js adapters
+node packages/mailexodus/bin/mailexodus.js migrate --from klaviyo --to sequenzy --dry-run
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+It exposes:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- CLI: `mailexodus`
+- MCP server: `mailexodus-mcp`
+- Skill: `packages/mailexodus/skill/SKILL.md`
 
-## Deploy on Vercel
+## Publish
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm --filter mailexodus publish --access public
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The package name `mailexodus` was available on npm when checked during setup.
+
+## Deploy
+
+```bash
+vercel --prod
+```
+
+The app is a standard Next App Router project and should deploy as the repository root. See `docs/deploy.md` for the full release checklist.

@@ -1,12 +1,13 @@
 {
-  "name": "mailexodus",
+  "name": "mailexodus-site",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "pack:cli": "pnpm --filter mailexodus pack"
   },
   "dependencies": {
     "next": "16.2.9",
