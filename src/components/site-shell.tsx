@@ -36,6 +36,8 @@ export function SiteFooter() {
             <Link href="/#schema">schema</Link>
             <a href="https://www.npmjs.com/package/mailexodus">npm</a>
             <a href="https://sequenzy.com">sequenzy</a>
+            <Link href="/privacy">privacy</Link>
+            <Link href="/terms">terms</Link>
             <a href="https://github.com/Sequenzy/mailexodus/blob/main/LICENSE">MIT license</a>
           </nav>
         </div>

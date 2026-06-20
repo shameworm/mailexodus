@@ -1,5 +1,13 @@
 #!/usr/bin/env node
-import { dryRunMigration, listAdapters, planMigration, portableSchema, type RouteInput } from "./index.js";
+import {
+  dryRunMigration,
+  getCoverageOverview,
+  getProviderInfo,
+  listAdapters,
+  planMigration,
+  portableSchema,
+  type RouteInput,
+} from "./index.js";
 
 type Options = RouteInput & {
   dryRun?: boolean;
@@ -14,6 +22,11 @@ const options = parseOptions(args.slice(1));
 try {
   if (command === "adapters") {
     printJson(listAdapters());
+  } else if (command === "coverage") {
+    printJson(getCoverageOverview());
+  } else if (command === "info") {
+    const provider = typeof options.provider === "string" ? options.provider : args[1];
+    printJson(getProviderInfo(requiredProvider(provider)));
   } else if (command === "schema") {
     printJson(portableSchema);
   } else if (command === "plan") {
@@ -46,6 +59,14 @@ function requiredRoute(parsed: Options): RouteInput {
     from: typeof parsed.from === "string" ? parsed.from : undefined,
     to: typeof parsed.to === "string" ? parsed.to : undefined,
   };
+}
+
+function requiredProvider(provider: string | undefined): string {
+  if (!provider) {
+    throw new Error("Missing provider. Use mailexodus info <provider>.");
+  }
+
+  return provider;
 }
 
 function parseOptions(values: string[]): Options {
@@ -81,6 +102,8 @@ function printHelp() {
 
 Usage:
   mailexodus adapters
+  mailexodus coverage
+  mailexodus info klaviyo
   mailexodus schema
   mailexodus plan --from klaviyo --to sequenzy
   mailexodus migrate --from klaviyo --to sequenzy --dry-run

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { CopyCommand } from "@/components/landing-interactions";
 import type { MigrationPair } from "@/lib/migrations";
+import { getCoverageMatrix } from "@/lib/provider-coverage";
 
 export function MigrationArticle({ pair }: { pair: MigrationPair }) {
   const dryRunCommand = `npx mailexodus@latest migrate --from ${pair.from.slug} --to ${pair.to.slug} --dry-run`;
   const commitCommand = `npx mailexodus@latest migrate --from ${pair.from.slug} --to ${pair.to.slug} --commit`;
+  const coverage = getCoverageMatrix(pair.from);
 
   return (
     <main>
@@ -58,12 +60,12 @@ export function MigrationArticle({ pair }: { pair: MigrationPair }) {
             <span className="eyebrow mint" id="moves">
               {"// transfer boundary"}
             </span>
-            <h2>what mailexodus checks before writing.</h2>
-            <div className="moves-grid">
+            <h2>exactly what can and cannot migrate.</h2>
+            <div className="coverage-board">
               <div className="mcol yes">
-                <div className="mhead">{"-> automated checks"}</div>
+                <div className="mhead">can migrate</div>
                 <ul>
-                  {pair.proof.map((item) => (
+                  {coverage.canMigrate.map((item) => (
                     <li key={item}>
                       <span className="mk">+</span>
                       <div>{item}</div>
@@ -71,10 +73,21 @@ export function MigrationArticle({ pair }: { pair: MigrationPair }) {
                   ))}
                 </ul>
               </div>
-              <div className="mcol no">
-                <div className="mhead">manual review</div>
+              <div className="mcol yes">
+                <div className="mhead">needs review</div>
                 <ul>
-                  {pair.manualReview.map((item) => (
+                  {(coverage.needsReview.length ? coverage.needsReview : ["provider limitations still need final operator review"]).map((item) => (
+                    <li key={item}>
+                      <span className="mk">?</span>
+                      <div>{item}</div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mcol no">
+                <div className="mhead">cannot migrate</div>
+                <ul>
+                  {coverage.cannotMigrate.map((item) => (
                     <li key={item}>
                       <span className="mk">x</span>
                       <div>{item}</div>
@@ -82,6 +95,12 @@ export function MigrationArticle({ pair }: { pair: MigrationPair }) {
                   ))}
                 </ul>
               </div>
+            </div>
+            <div className="report-card callout">
+              <span className="label">source adapter</span>
+              <h3>{pair.from.mode}</h3>
+              <p>{pair.from.mapping}</p>
+              <p>{pair.from.limitations}</p>
             </div>
 
             <span className="eyebrow mint" id="plan">

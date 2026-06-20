@@ -1,5 +1,13 @@
 #!/usr/bin/env node
-import { dryRunMigration, listAdapters, planMigration, portableSchema, type RouteInput } from "./index.js";
+import {
+  dryRunMigration,
+  getCoverageOverview,
+  getProviderInfo,
+  listAdapters,
+  planMigration,
+  portableSchema,
+  type RouteInput,
+} from "./index.js";
 
 type JsonRpcMessage = {
   jsonrpc?: "2.0";
@@ -7,7 +15,9 @@ type JsonRpcMessage = {
   method?: string;
   params?: {
     name?: string;
-    arguments?: RouteInput;
+    arguments?: RouteInput & {
+      provider?: string;
+    };
   };
 };
 
@@ -82,6 +92,19 @@ function handleMessage(message: JsonRpcMessage) {
             inputSchema: routeSchema(),
           },
           {
+            name: "provider_info",
+            description: "Return exact provider coverage: what can migrate, what needs review, and what cannot migrate.",
+            inputSchema: providerSchema(),
+          },
+          {
+            name: "coverage_overview",
+            description: "Return exact coverage summaries for every supported provider.",
+            inputSchema: {
+              type: "object",
+              properties: {},
+            },
+          },
+          {
             name: "dry_run_migration",
             description: "Generate a safe dry-run migration report without writing provider data.",
             inputSchema: routeSchema(),
@@ -112,6 +135,10 @@ function callTool(id: string | number, params: NonNullable<JsonRpcMessage["param
 
   if (params.name === "list_adapters") {
     result = listAdapters();
+  } else if (params.name === "provider_info") {
+    result = getProviderInfo(String(args.provider || args.from || ""));
+  } else if (params.name === "coverage_overview") {
+    result = getCoverageOverview();
   } else if (params.name === "plan_migration") {
     result = planMigration(args);
   } else if (params.name === "dry_run_migration") {
@@ -130,6 +157,19 @@ function callTool(id: string | number, params: NonNullable<JsonRpcMessage["param
       },
     ],
   });
+}
+
+function providerSchema() {
+  return {
+    type: "object",
+    required: ["provider"],
+    properties: {
+      provider: {
+        type: "string",
+        description: "Provider slug, for example klaviyo, active-campaign, customer-io, or mailchimp.",
+      },
+    },
+  };
 }
 
 function routeSchema() {

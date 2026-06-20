@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CopyCommand } from "@/components/landing-interactions";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
 import { getAlternativesFor, getPlatform, platforms } from "@/lib/migrations";
+import { getCoverageMatrix } from "@/lib/provider-coverage";
 
 type Props = {
   params: Promise<{
@@ -43,6 +44,7 @@ export default async function AlternativesPage({ params }: Props) {
 
   const alternatives = getAlternativesFor(platform.slug);
   const command = `npx mailexodus@latest migrate --from ${platform.slug} --to sequenzy --dry-run`;
+  const coverage = getCoverageMatrix(platform);
 
   return (
     <>
@@ -74,6 +76,7 @@ export default async function AlternativesPage({ params }: Props) {
             <aside className="toc-card">
               <span className="label">shortlist</span>
               <a href="#quick-picks">quick picks</a>
+              <a href="#coverage">migration coverage</a>
               <a href="#list">the list</a>
               <a href="#script">migration script</a>
             </aside>
@@ -120,6 +123,46 @@ export default async function AlternativesPage({ params }: Props) {
                         operations instead of another closed workflow map.
                       </div>
                     </li>
+                  </ul>
+                </div>
+              </div>
+
+              <span className="eyebrow mint" id="coverage">
+                {"// migration coverage"}
+              </span>
+              <h2>what the script can move from {platform.name}.</h2>
+              <div className="coverage-board">
+                <div className="mcol yes">
+                  <div className="mhead">can migrate</div>
+                  <ul>
+                    {coverage.canMigrate.map((item) => (
+                      <li key={item}>
+                        <span className="mk">+</span>
+                        <div>{item}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mcol yes">
+                  <div className="mhead">needs review</div>
+                  <ul>
+                    {(coverage.needsReview.length ? coverage.needsReview : ["provider limitations still need final operator review"]).map((item) => (
+                      <li key={item}>
+                        <span className="mk">?</span>
+                        <div>{item}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mcol no">
+                  <div className="mhead">cannot migrate</div>
+                  <ul>
+                    {coverage.cannotMigrate.map((item) => (
+                      <li key={item}>
+                        <span className="mk">x</span>
+                        <div>{item}</div>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>

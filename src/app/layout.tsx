@@ -34,6 +34,9 @@ export const metadata: Metadata = {
       "Leave your email platform and take contacts, segments, templates, and flows with you.",
     type: "website",
   },
+  icons: {
+    icon: "/mailexodus-logo.svg",
+  },
 };
 
 export default function RootLayout({

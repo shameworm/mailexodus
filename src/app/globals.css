@@ -445,6 +445,13 @@ a {
   margin-top: 42px;
 }
 
+.coverage-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -945,6 +952,7 @@ a {
   .ways,
   .migration-grid,
   .pair-grid,
+  .coverage-board,
   .article-grid,
   .steps,
   .schema-grid {

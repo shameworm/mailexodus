@@ -2,11 +2,14 @@ import Link from "next/link";
 import { CopyCommand, PipelineSignature } from "@/components/landing-interactions";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
 import { allMigrationPairs, platforms } from "@/lib/migrations";
+import { getCoverageMatrix, getProviderCoverage } from "@/lib/provider-coverage";
 
 const command = "npx mailexodus@latest migrate --from klaviyo --to sequenzy --dry-run";
 
 export default function Home() {
   const featured = allMigrationPairs.slice(0, 8);
+  const klaviyo = getProviderCoverage("klaviyo");
+  const landingCoverage = klaviyo ? getCoverageMatrix(klaviyo) : undefined;
 
   return (
     <>
@@ -52,6 +55,103 @@ export default function Home() {
         <section className="pipeline-band">
           <div className="wrap">
             <PipelineSignature />
+          </div>
+        </section>
+
+        <section className="block" id="coverage">
+          <div className="wrap">
+            <span className="eyebrow mint">{"// coverage"}</span>
+            <h2>migrate from where, to where.</h2>
+            <p className="body-lg">
+              mailexodus reads provider APIs into one canonical shape, then renders a migration
+              report and Sequenzy destination plan. The source-side coverage is explicit before any
+              write happens.
+            </p>
+            <div className="moves-grid">
+              <div className="mcol yes">
+                <div className="mhead">migrate from</div>
+                <ul>
+                  {platforms
+                    .filter((platform) => platform.slug !== "sequenzy" && platform.slug !== "other")
+                    .slice(0, 12)
+                    .map((platform) => (
+                      <li key={platform.slug}>
+                        <span className="mk">+</span>
+                        <div>
+                          <b>{platform.name}</b>
+                          <span className="sub">{platform.mode}</span>
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+                <div className="text-links">
+                  <Link href="/migrations">see every source →</Link>
+                </div>
+              </div>
+              <div className="mcol yes">
+                <div className="mhead">migrate to</div>
+                <ul>
+                  <li>
+                    <span className="mk">+</span>
+                    <div>
+                      <b>Sequenzy</b>
+                      <span className="sub">native destination for campaigns, sequences, segments, and review notes</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="mk">?</span>
+                    <div>
+                      <b>Other providers</b>
+                      <span className="sub">planned adapter handoff through the canonical schema</span>
+                    </div>
+                  </li>
+                </ul>
+                <div className="cli-row" style={{ marginTop: 24 }}>
+                  <div className="cli">
+                    <span className="prompt">$</span>
+                    <code>npx mailexodus@latest coverage</code>
+                    <CopyCommand command="npx mailexodus@latest coverage" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            {landingCoverage ? (
+              <div className="coverage-board" style={{ marginTop: 18 }}>
+                <div className="mcol yes">
+                  <div className="mhead">can migrate from Klaviyo</div>
+                  <ul>
+                    {landingCoverage.canMigrate.map((item) => (
+                      <li key={item}>
+                        <span className="mk">+</span>
+                        <div>{item}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mcol yes">
+                  <div className="mhead">needs review</div>
+                  <ul>
+                    {landingCoverage.needsReview.map((item) => (
+                      <li key={item}>
+                        <span className="mk">?</span>
+                        <div>{item}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mcol no">
+                  <div className="mhead">cannot migrate</div>
+                  <ul>
+                    {landingCoverage.cannotMigrate.slice(0, 7).map((item) => (
+                      <li key={item}>
+                        <span className="mk">x</span>
+                        <div>{item}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : null}
           </div>
         </section>
 

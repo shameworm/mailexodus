@@ -28,6 +28,8 @@ The npm package lives in `packages/mailexodus`. CLI and MCP implementation sourc
 pnpm --filter mailexodus build
 pnpm --filter mailexodus pack
 node packages/mailexodus/bin/mailexodus.js adapters
+node packages/mailexodus/bin/mailexodus.js coverage
+node packages/mailexodus/bin/mailexodus.js info klaviyo
 node packages/mailexodus/bin/mailexodus.js migrate --from klaviyo --to sequenzy --dry-run
 ```
 
@@ -36,6 +38,8 @@ It exposes:
 - CLI: `mailexodus`
 - MCP server: `mailexodus-mcp`
 - Skill: `packages/mailexodus/skill/SKILL.md`
+
+The provider matrix is generated from the project reference and exposed in the app, CLI, MCP server, and skill. Use `coverage` for every provider or `info <provider>` for the exact can-migrate, needs-review, and cannot-migrate groups before promising a migration.
 
 ## Publish
 
