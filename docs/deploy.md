@@ -28,6 +28,22 @@ Deploy the Next app from the repository root:
 vercel --prod
 ```
 
+The repository also includes `vercel.json`:
+
+```json
+{
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build"
+}
+```
+
+GitHub Actions deployment is available in `.github/workflows/deploy-vercel.yml` after these secrets are configured:
+
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_PROJECT_ID`
+
 Recommended production domain:
 
 ```text
@@ -41,6 +57,8 @@ Publish the CLI/MCP/skill package:
 ```bash
 pnpm --filter mailexodus publish --access public
 ```
+
+GitHub Actions publishing is available in `.github/workflows/publish-npm.yml` after `NPM_TOKEN` is configured. It publishes with npm provenance.
 
 Smoke test after publish:
 
@@ -60,5 +78,5 @@ packages/mailexodus/skill/SKILL.md
 Use the MCP server command:
 
 ```bash
-npx mailexodus@latest mailexodus-mcp
+npx -p mailexodus@latest mailexodus-mcp
 ```

@@ -40,7 +40,7 @@ It exposes:
 pnpm --filter mailexodus publish --access public
 ```
 
-The package name `mailexodus` was available on npm when checked during setup.
+The package name `mailexodus` was available on npm when checked during setup. GitHub Actions can also publish with provenance through `.github/workflows/publish-npm.yml` after `NPM_TOKEN` is configured.
 
 ## Deploy
 
@@ -48,4 +48,4 @@ The package name `mailexodus` was available on npm when checked during setup.
 vercel --prod
 ```
 
-The app is a standard Next App Router project and should deploy as the repository root. See `docs/deploy.md` for the full release checklist.
+The app is a standard Next App Router project and deploys from the repository root with `vercel.json`. See `docs/deploy.md` for the full release checklist.

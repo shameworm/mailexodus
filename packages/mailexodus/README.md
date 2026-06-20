@@ -22,7 +22,7 @@ The preview package intentionally blocks real provider writes until production a
 Run the stdio MCP server:
 
 ```bash
-npx mailexodus@latest mailexodus-mcp
+npx -p mailexodus@latest mailexodus-mcp
 ```
 
 Tools exposed:
