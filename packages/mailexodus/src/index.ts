@@ -1,5 +1,16 @@
 import { createEmptyManifest, portableSchema, schemaVersion } from "./schema.js";
 
+export type Adapter = {
+  read: boolean;
+  write: boolean;
+  notes: string[];
+};
+
+export type RouteInput = {
+  from?: string;
+  to?: string;
+};
+
 export const platforms = [
   "klaviyo",
   "customerio",
@@ -11,9 +22,11 @@ export const platforms = [
   "hubspot",
   "loops",
   "sequenzy",
-];
+] as const;
 
-export const adapters = {
+export type PlatformSlug = (typeof platforms)[number];
+
+export const adapters: Record<PlatformSlug, Adapter> = {
   klaviyo: { read: true, write: false, notes: ["metric-triggered flows", "profile properties"] },
   customerio: { read: true, write: true, notes: ["event-triggered journeys", "liquid templates"] },
   mailchimp: { read: true, write: true, notes: ["audiences", "merge fields", "journeys"] },
@@ -30,9 +43,9 @@ export function listAdapters() {
   return Object.entries(adapters).map(([slug, adapter]) => ({ slug, ...adapter }));
 }
 
-export function planMigration({ from, to }) {
-  assertSupported(from, "source");
-  assertSupported(to, "destination");
+export function planMigration(input: RouteInput) {
+  const from = assertSupported(input.from, "source");
+  const to = assertSupported(input.to, "destination");
 
   if (from === to) {
     throw new Error("Source and destination must be different platforms.");
@@ -69,9 +82,9 @@ export function planMigration({ from, to }) {
   };
 }
 
-export function dryRunMigration({ from, to }) {
-  const plan = planMigration({ from, to });
-  const manifest = createEmptyManifest({ from, to });
+export function dryRunMigration(input: RouteInput) {
+  const plan = planMigration(input);
+  const manifest = createEmptyManifest({ from: plan.from, to: plan.to });
 
   manifest.report.moved = [
     "profiles: planned",
@@ -94,8 +107,14 @@ export function dryRunMigration({ from, to }) {
 
 export { createEmptyManifest, portableSchema, schemaVersion };
 
-function assertSupported(slug, role) {
-  if (!slug || !adapters[slug]) {
+function assertSupported(slug: string | undefined, role: string): PlatformSlug {
+  if (!slug || !isPlatformSlug(slug)) {
     throw new Error(`Unsupported ${role} platform: ${slug || "(missing)"}. Run mailexodus adapters.`);
   }
+
+  return slug;
+}
+
+function isPlatformSlug(slug: string): slug is PlatformSlug {
+  return platforms.includes(slug as PlatformSlug);
 }

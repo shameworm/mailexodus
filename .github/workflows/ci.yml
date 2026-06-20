@@ -20,5 +20,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm --filter mailexodus build
       - run: pnpm build
       - run: node packages/mailexodus/bin/mailexodus.js migrate --from klaviyo --to sequenzy --dry-run

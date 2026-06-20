@@ -2,6 +2,8 @@
 
 Open source CLI and MCP server for migrating email platforms through a portable automation schema.
 
+The implementation is TypeScript in `src/` and builds to `dist/` for npm.
+
 ```bash
 npx mailexodus@latest adapters
 npx mailexodus@latest plan --from klaviyo --to sequenzy
@@ -16,6 +18,12 @@ npx mailexodus@latest migrate --from klaviyo --to sequenzy --dry-run
 - `mailexodus migrate --from klaviyo --to sequenzy --dry-run` returns a safe report.
 
 The preview package intentionally blocks real provider writes until production adapters and credential handling are wired.
+
+## Development
+
+```bash
+pnpm --filter mailexodus build
+```
 
 ## MCP
 

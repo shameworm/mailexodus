@@ -25,7 +25,7 @@ git remote set-url origin git@github.com:Sequenzy/mailexodus.git
 Deploy the Next app from the repository root:
 
 ```bash
-vercel --prod
+vercel --scope kol-s-team --prod
 ```
 
 The repository also includes `vercel.json`:

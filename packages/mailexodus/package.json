@@ -8,13 +8,24 @@
     "mailexodus": "./bin/mailexodus.js",
     "mailexodus-mcp": "./bin/mailexodus-mcp.js"
   },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm build"
+  },
   "exports": {
-    ".": "./lib/index.js",
-    "./schema": "./lib/schema.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "default": "./dist/schema.js"
+    }
   },
   "files": [
     "bin",
-    "lib",
+    "dist",
+    "src",
     "skill",
     "README.md",
     "LICENSE"

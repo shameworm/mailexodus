@@ -287,13 +287,14 @@ export default function Home() {
             <h2>popular paths are already mapped.</h2>
             <p className="body-lg">
               Each route explains the source quirks, destination mapping, dry-run report, and where
-              Sequenzy fits if it is the target.
+              Sequenzy fits if it is the target. There are also listicles for teams comparing
+              alternatives before they migrate.
             </p>
             <div className="migration-grid">
               {featured.map((pair) => (
-                <Link className="migration-card" href={`/migrate/${pair.from.slug}/${pair.to.slug}`} key={pair.slug}>
+                <Link className="migration-card" href={`/migrating-from/${pair.from.slug}/to/${pair.to.slug}`} key={pair.slug}>
                   <span className="route">
-                    /migrate/{pair.from.slug}/{pair.to.slug}
+                    /migrating-from/{pair.from.slug}/to/{pair.to.slug}
                   </span>
                   <h3>{pair.title}</h3>
                   <p>{pair.description}</p>
@@ -302,6 +303,7 @@ export default function Home() {
             </div>
             <div className="text-links">
               <Link href="/migrations">see every migration page →</Link>
+              <Link href="/alternatives/klaviyo">read a sample alternatives page →</Link>
             </div>
           </div>
         </section>

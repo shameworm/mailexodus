@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:package": "pnpm --filter mailexodus build",
     "start": "next start",
     "lint": "eslint",
     "pack:cli": "pnpm --filter mailexodus pack"

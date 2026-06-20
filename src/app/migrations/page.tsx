@@ -19,8 +19,9 @@ export default function MigrationsPage() {
             <span className="eyebrow">{"// migration map"}</span>
             <h1>public pages for every useful move.</h1>
             <p className="lede">
-              Pick a source and destination. Each page gives you the migration angle, adapter notes,
-              dry-run command, and what mailexodus can move through the open schema.
+              Pick a source and destination, or compare alternatives before you choose. Each page
+              explains the migration angle, adapter notes, dry-run command, and what mailexodus can
+              move through the open schema.
             </p>
             <div className="chips">
               {platforms.map((platform) => (
@@ -35,15 +36,34 @@ export default function MigrationsPage() {
         <section className="block">
           <div className="wrap">
             <span className="eyebrow mint">{"// routes"}</span>
-            <h2>migration pages</h2>
+            <h2>migrating from X to Y pages</h2>
             <div className="migration-grid">
               {allMigrationPairs.map((pair) => (
-                <Link className="migration-card" href={`/migrate/${pair.from.slug}/${pair.to.slug}`} key={pair.slug}>
+                <Link className="migration-card" href={`/migrating-from/${pair.from.slug}/to/${pair.to.slug}`} key={pair.slug}>
                   <span className="route">
-                    /migrate/{pair.from.slug}/{pair.to.slug}
+                    /migrating-from/{pair.from.slug}/to/{pair.to.slug}
                   </span>
                   <h3>{pair.title}</h3>
                   <p>{pair.description}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="block">
+          <div className="wrap">
+            <span className="eyebrow mint">{"// listicles"}</span>
+            <h2>21+ best alternatives pages</h2>
+            <div className="migration-grid">
+              {platforms.map((platform) => (
+                <Link className="migration-card" href={`/alternatives/${platform.slug}`} key={platform.slug}>
+                  <span className="route">/alternatives/{platform.slug}</span>
+                  <h3>21+ best {platform.name} alternatives</h3>
+                  <p>
+                    Compare replacements for {platform.name}, then run the mailexodus script to see
+                    what will move cleanly before committing to a new platform.
+                  </p>
                 </Link>
               ))}
             </div>

@@ -16,13 +16,16 @@ Key routes:
 
 - `/` landing page
 - `/migrations` migration page index
-- `/migrate/klaviyo/sequenzy` and the rest of the generated source/destination matrix
+- `/migrating-from/klaviyo/to/sequenzy` and the rest of the generated source/destination matrix
+- `/migrate/klaviyo/sequenzy` compatibility route for the same article
+- `/alternatives/klaviyo` and the rest of the `21+ best alternatives for X` listicles
 
 ## Package
 
-The npm package lives in `packages/mailexodus`.
+The npm package lives in `packages/mailexodus`. CLI and MCP implementation source is TypeScript in `packages/mailexodus/src`, compiled to `dist` before packing or publishing.
 
 ```bash
+pnpm --filter mailexodus build
 pnpm --filter mailexodus pack
 node packages/mailexodus/bin/mailexodus.js adapters
 node packages/mailexodus/bin/mailexodus.js migrate --from klaviyo --to sequenzy --dry-run
