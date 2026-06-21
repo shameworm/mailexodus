@@ -166,7 +166,7 @@ export function MigrationPlanner({
     if (nextFrom === from && nextTo === to) setNonce((value) => value + 1);
   }
 
-  const command = `npx mailexodus@latest migrate --from ${fromPlatform.slug} --to ${toPlatform.slug} --dry-run`;
+  const command = `npx mailexodus@latest guide --from ${fromPlatform.slug} --to ${toPlatform.slug}`;
 
   return (
     <div className="planner">
@@ -313,7 +313,7 @@ export function MigrationPlanner({
           <div className="po-foot">
             <span className="pf-note">
               {reportVisible
-                ? "report ready · nothing written · review, then --commit"
+                ? "playbook ready · nothing written · your agent runs the steps"
                 : "running…"}
             </span>
             {fromPlatform.slug === "sequenzy" ? (
@@ -422,7 +422,7 @@ function ProviderPicker({
         aria-expanded={open}
       >
         <span className="pk-logo">
-          <ProviderLogo slug={selected.slug} name={selected.name} size={28} />
+          <ProviderLogo key={selected.slug} slug={selected.slug} name={selected.name} size={28} />
         </span>
         <span className="pk-label">{label}</span>
         <span className="pk-value">

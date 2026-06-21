@@ -122,7 +122,7 @@ export default function Home() {
         <section className="block" id="why">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow">// the difference</span>
+              <span className="eyebrow">{"// the difference"}</span>
               <h2>everyone hands you a pdf. this moves your stuff.</h2>
               <p className="body-lg">
                 The category ships migration &ldquo;tools&rdquo; that are really checklists. Export
@@ -158,7 +158,7 @@ export default function Home() {
         <section className="block tight" id="planner">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow mint">// the migration helper</span>
+              <span className="eyebrow mint">{"// the migration helper"}</span>
               <h2>see your migration before you run it.</h2>
               <p className="body-lg">
                 Pick where you&apos;re leaving. mailexodus maps that provider&apos;s real API surface
@@ -175,7 +175,7 @@ export default function Home() {
         <section className="block" id="moves">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow mint">// honesty</span>
+              <span className="eyebrow mint">{"// honesty"}</span>
               <h2>what moves, and what doesn&apos;t.</h2>
               <p className="body-lg">
                 No tool can move everything, and anyone who says otherwise is selling you the
@@ -268,7 +268,7 @@ export default function Home() {
         <section className="block" id="how">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow">// how it works</span>
+              <span className="eyebrow">{"// how it works"}</span>
               <h2>three steps. one schema in the middle.</h2>
             </Reveal>
             <Reveal className="steps" delay={80}>
@@ -291,7 +291,7 @@ export default function Home() {
         <section className="block" id="schema">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow mint">// the standard</span>
+              <span className="eyebrow mint">{"// the standard"}</span>
               <h2>one open schema for portable email automation.</h2>
             </Reveal>
             <Reveal className="schema-grid" delay={60}>
@@ -333,7 +333,7 @@ export default function Home() {
         <section className="block" id="run">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow">// three ways to run it</span>
+              <span className="eyebrow">{"// three ways to run it"}</span>
               <h2>a command, an agent, or a skill.</h2>
               <p className="body-lg">
                 Same engine, three front doors. Run it yourself from the terminal, hand it to an
@@ -349,7 +349,7 @@ export default function Home() {
         <section className="block" id="platforms">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow">// adapters</span>
+              <span className="eyebrow">{"// adapters"}</span>
               <h2>bring your old tool.</h2>
               <p className="body-lg">
                 Read-side adapters available or in progress. Destination adapters use the same
@@ -372,7 +372,7 @@ export default function Home() {
         <section className="block" id="routes">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow mint">// migration pages</span>
+              <span className="eyebrow mint">{"// migration pages"}</span>
               <h2>pick the platform you&apos;re leaving.</h2>
               <p className="body-lg">
                 Every supported source has its own page — real API coverage, adapter notes, and a
@@ -407,7 +407,7 @@ export default function Home() {
         <section className="block" id="faq">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow">// questions</span>
+              <span className="eyebrow">{"// questions"}</span>
               <h2>the things you&apos;re actually wondering.</h2>
             </Reveal>
             <Reveal className="faq" delay={60}>
@@ -452,7 +452,7 @@ export default function Home() {
         <section className="finale" id="get">
           <div className="wrap wrap-narrow">
             <Reveal>
-              <span className="eyebrow">// it&apos;s free, it&apos;s yours</span>
+              <span className="eyebrow">{"// it's free, it's yours"}</span>
               <h2>stop being held hostage by an export button.</h2>
               <p className="lede">
                 Your audience, your automations, your years of work. Take them with you &mdash; in

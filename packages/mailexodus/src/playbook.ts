@@ -2,7 +2,6 @@ import {
   canonicalGroups,
   getCoverageMatrix,
   getProviderCoverage,
-  universalCannotMigrate,
   type ProviderCoverage,
 } from "./provider-coverage.js";
 

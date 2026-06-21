@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getLogoDomain, logoSources } from "@/lib/logos";
 
+// Callers that swap `slug` on a persistent instance (e.g. a picker trigger) should
+// pass `key={slug}` so the fallback chain resets via remount.
 export function ProviderLogo({
   slug,
   name,
@@ -15,11 +17,6 @@ export function ProviderLogo({
   const domain = getLogoDomain(slug);
   const sources = domain ? logoSources(domain) : [];
   const [tier, setTier] = useState(0);
-
-  // reset the fallback chain when the provider changes (logos are reused across renders)
-  useEffect(() => {
-    setTier(0);
-  }, [slug]);
 
   const initial = (name.replace(/[^A-Za-z0-9]/g, "").charAt(0) || "?").toUpperCase();
 
