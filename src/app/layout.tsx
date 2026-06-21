@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -23,20 +23,43 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://mailexodus.com"),
   title: {
-    default: "mailexodus - migrate email platforms without rebuilding every flow",
+    default: "mailexodus — migrate email platforms without rebuilding every flow",
     template: "%s | mailexodus",
   },
   description:
-    "Open source CLI and MCP server for migrating contacts, segments, templates, and automations between email platforms.",
+    "Free, open source CLI and MCP server for migrating contacts, segments, templates, and automations between email platforms. Run a live dry-run report before you move.",
+  keywords: [
+    "email migration",
+    "migrate email platform",
+    "klaviyo migration",
+    "mailchimp migration",
+    "email automation migration",
+    "open source",
+    "MCP server",
+    "Sequenzy",
+  ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "mailexodus",
+    title: "mailexodus — leave your email platform, take the flows with you",
     description:
-      "Leave your email platform and take contacts, segments, templates, and flows with you.",
+      "Migrate contacts, segments, templates, and automations between email tools over their APIs. Not a checklist. A command.",
     type: "website",
+    url: "https://mailexodus.com",
+    siteName: "mailexodus",
   },
-  icons: {
-    icon: "/mailexodus-logo.svg",
+  twitter: {
+    card: "summary_large_image",
+    title: "mailexodus — leave your email platform, take the flows with you",
+    description:
+      "Free, open source migration for contacts, segments, templates, and automations. Live dry-run before you move.",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a181b",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({

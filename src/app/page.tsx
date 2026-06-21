@@ -1,176 +1,141 @@
 import Link from "next/link";
-import { CopyCommand, PipelineSignature } from "@/components/landing-interactions";
+import {
+  CopyCommand,
+  GitHubStars,
+  HeroTerminal,
+  PipelineSignature,
+  Reveal,
+  StatNumber,
+} from "@/components/landing-interactions";
+import { MigrationPlanner } from "@/components/migration-planner";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
-import { allMigrationPairs, platforms } from "@/lib/migrations";
-import { getCoverageMatrix, getProviderCoverage } from "@/lib/provider-coverage";
+import { featuredFromSlugs, getPlatform, platforms } from "@/lib/migrations";
+import { canonicalGroups } from "@/lib/provider-coverage";
 
-const command = "npx mailexodus@latest migrate --from klaviyo --to sequenzy --dry-run";
+const command = "npx mailexodus@latest migrate --from klaviyo --dry-run";
+const sourceCount = platforms.filter(
+  (platform) => platform.slug !== "sequenzy" && platform.slug !== "other",
+).length;
 
 export default function Home() {
-  const featured = allMigrationPairs.slice(0, 8);
-  const klaviyo = getProviderCoverage("klaviyo");
-  const landingCoverage = klaviyo ? getCoverageMatrix(klaviyo) : undefined;
+  const featuredFrom = featuredFromSlugs
+    .map((slug) => getPlatform(slug))
+    .filter((platform): platform is NonNullable<typeof platform> => Boolean(platform));
 
   return (
     <>
       <SiteNav />
       <main id="top">
         <section className="hero">
-          <div className="wrap">
-            <span className="eyebrow">{"// free · open source · platform agnostic"}</span>
-            <h1>
-              leave your email platform. take the <span className="glow">flows</span> with you.
-            </h1>
-            <p className="lede">
-              Automated migration between email tools. Contacts, segments, templates, and the
-              automations everyone tells you you&apos;ll lose. <b>Not a checklist. A command.</b>
-            </p>
+          <div className="wrap hero-grid">
+            <div>
+              <div className="badge-row">
+                <span className="badge">
+                  <span className="b-dot" /> free forever
+                </span>
+                <span className="badge">
+                  <span className="b-dot amber" /> open source · MIT
+                </span>
+                <span className="badge">
+                  <span className="b-dot" /> platform agnostic
+                </span>
+              </div>
+              <h1>
+                leave your email platform. take the <span className="glow">flows</span> with you.
+              </h1>
+              <p className="lede">
+                Migrate contacts, segments, templates, and the automations everyone swears
+                you&apos;ll lose &mdash; straight over your old platform&apos;s API.{" "}
+                <b>Not a checklist. A command.</b>
+              </p>
 
-            <div className="cli-row">
-              <div className="cli">
-                <span className="prompt">$</span>
-                <code>
-                  mailexodus migrate <span className="flag">--from</span>{" "}
-                  <span className="arg">klaviyo</span> <span className="flag">--to</span>{" "}
-                  <span className="arg">sequenzy</span>
-                </code>
-                <CopyCommand command={command} />
+              <div className="cli-row">
+                <div className="cli">
+                  <span className="prompt">$</span>
+                  <code>
+                    mailexodus migrate <span className="flag">--from</span>{" "}
+                    <span className="arg">klaviyo</span> <span className="flag">--dry-run</span>
+                  </code>
+                  <CopyCommand command={command} />
+                </div>
+              </div>
+              <div className="cli-row">
+                <a className="btn-primary" href="#planner">
+                  see what moves <span>→</span>
+                </a>
+                <a className="btn-ghost" href="https://github.com/Sequenzy/mailexodus">
+                  star on github <GitHubStars />
+                </a>
+              </div>
+              <p className="supports">
+                <b>reads from:</b> klaviyo · customer.io · mailchimp · activecampaign · brevo ·
+                mailerlite · hubspot · {sourceCount - 7}+ more
+              </p>
+            </div>
+
+            <HeroTerminal />
+          </div>
+        </section>
+
+        <section className="stats-band">
+          <div className="wrap">
+            <div className="stats">
+              <div className="stat">
+                <div>
+                  <StatNumber value={sourceCount} suffix="+" />
+                </div>
+                <div className="l">source adapters</div>
+              </div>
+              <div className="stat">
+                <div>
+                  <StatNumber value={canonicalGroups.length} />
+                </div>
+                <div className="l">object types normalized</div>
+              </div>
+              <div className="stat">
+                <div>
+                  <StatNumber value={1} />
+                </div>
+                <div className="l">open portable schema</div>
+              </div>
+              <div className="stat">
+                <div>
+                  <span className="n">
+                    <span className="u">$</span>0
+                  </span>
+                </div>
+                <div className="l">forever, MIT licensed</div>
               </div>
             </div>
-            <div className="cli-row">
-              <a className="btn-primary" href="#get">
-                get started <span>→</span>
-              </a>
-              <a className="btn-ghost" href="https://github.com/Sequenzy/mailexodus">
-                star on github
-              </a>
-            </div>
-            <p className="supports">
-              <b>reads from:</b> klaviyo · customer.io · mailchimp · activecampaign · brevo ·
-              mailerlite · hubspot · and more
-            </p>
           </div>
         </section>
 
         <section className="pipeline-band">
           <div className="wrap">
-            <PipelineSignature />
-          </div>
-        </section>
-
-        <section className="block" id="coverage">
-          <div className="wrap">
-            <span className="eyebrow mint">{"// coverage"}</span>
-            <h2>migrate from where, to where.</h2>
-            <p className="body-lg">
-              mailexodus reads provider APIs into one canonical shape, then renders a migration
-              report before any write happens. The source-side coverage is explicit, so operators
-              know what is portable and what still needs review.
-            </p>
-            <div className="moves-grid">
-              <div className="mcol yes">
-                <div className="mhead">migrate from</div>
-                <ul>
-                  {platforms
-                    .filter((platform) => platform.slug !== "sequenzy" && platform.slug !== "other")
-                    .slice(0, 12)
-                    .map((platform) => (
-                      <li key={platform.slug}>
-                        <span className="mk">+</span>
-                        <div>
-                          <b>{platform.name}</b>
-                          <span className="sub">{platform.mode}</span>
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-                <div className="text-links">
-                  <Link href="/migrations">see every source →</Link>
-                </div>
-              </div>
-              <div className="mcol yes">
-                <div className="mhead">migrate to</div>
-                <ul>
-                  <li>
-                    <span className="mk">+</span>
-                    <div>
-                      <b>Sequenzy</b>
-                      <span className="sub">first write adapter for campaigns, sequences, segments, and review notes</span>
-                    </div>
-                  </li>
-                  <li>
-                    <span className="mk">?</span>
-                    <div>
-                      <b>Other providers</b>
-                      <span className="sub">planned adapter handoff through the canonical schema</span>
-                    </div>
-                  </li>
-                </ul>
-                <div className="cli-row" style={{ marginTop: 24 }}>
-                  <div className="cli">
-                    <span className="prompt">$</span>
-                    <code>npx mailexodus@latest coverage</code>
-                    <CopyCommand command="npx mailexodus@latest coverage" />
-                  </div>
-                </div>
-              </div>
-            </div>
-            {landingCoverage ? (
-              <div className="coverage-board" style={{ marginTop: 18 }}>
-                <div className="mcol yes">
-                  <div className="mhead">can migrate from Klaviyo</div>
-                  <ul>
-                    {landingCoverage.canMigrate.map((item) => (
-                      <li key={item}>
-                        <span className="mk">+</span>
-                        <div>{item}</div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="mcol yes">
-                  <div className="mhead">needs review</div>
-                  <ul>
-                    {landingCoverage.needsReview.map((item) => (
-                      <li key={item}>
-                        <span className="mk">?</span>
-                        <div>{item}</div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="mcol no">
-                  <div className="mhead">cannot migrate</div>
-                  <ul>
-                    {landingCoverage.cannotMigrate.slice(0, 7).map((item) => (
-                      <li key={item}>
-                        <span className="mk">x</span>
-                        <div>{item}</div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ) : null}
+            <Reveal>
+              <PipelineSignature />
+            </Reveal>
           </div>
         </section>
 
         <section className="block" id="why">
           <div className="wrap">
-            <span className="eyebrow">{"// the difference"}</span>
-            <h2>everyone hands you a pdf. this moves your stuff.</h2>
-            <p className="body-lg">
-              The category ships migration “tools” that are really checklists. Export this,
-              rebuild that, good luck with the automations.{" "}
-              <b>
-                mailexodus reads your old platform&apos;s API, normalizes everything to one open
-                schema, and writes it into the new one.
-              </b>{" "}
-              The parts that can be automated, are.
-            </p>
-            <div className="wedge-grid">
+            <Reveal>
+              <span className="eyebrow">// the difference</span>
+              <h2>everyone hands you a pdf. this moves your stuff.</h2>
+              <p className="body-lg">
+                The category ships migration &ldquo;tools&rdquo; that are really checklists. Export
+                this, rebuild that, good luck with the automations.{" "}
+                <b>
+                  mailexodus reads your old platform&apos;s API, normalizes everything to one open
+                  schema, and writes it into the new one.
+                </b>{" "}
+                The parts that can be automated, are.
+              </p>
+            </Reveal>
+            <Reveal className="wedge-grid" delay={80}>
               <div className="wcard old">
-                <span className="tag">{"// the usual"}</span>
+                <span className="tag">the usual</span>
                 <h3>migration checklist.pdf</h3>
                 <p>
                   A 40-item list and a weekend of copy-paste. Your flows get rebuilt by hand, from
@@ -178,26 +143,45 @@ export default function Home() {
                 </p>
               </div>
               <div className="wcard new">
-                <span className="tag">{"// mailexodus"}</span>
+                <span className="tag">mailexodus</span>
                 <h3>one command</h3>
                 <p>
                   Pulls contacts, fields, segments, templates, and flow definitions over APIs.
                   Rebuilds them in the destination and returns a report of exactly what moved.
                 </p>
               </div>
-            </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="block tight" id="planner">
+          <div className="wrap">
+            <Reveal>
+              <span className="eyebrow mint">// the migration helper</span>
+              <h2>see your migration before you run it.</h2>
+              <p className="body-lg">
+                Pick where you&apos;re leaving. mailexodus maps that provider&apos;s real API surface
+                to one portable schema and shows you exactly what moves cleanly, what a human should
+                review, and what stays behind. <b>A live dry-run &mdash; no signup, no writes.</b>
+              </p>
+            </Reveal>
+            <Reveal delay={60}>
+              <MigrationPlanner />
+            </Reveal>
           </div>
         </section>
 
         <section className="block" id="moves">
           <div className="wrap">
-            <span className="eyebrow mint">{"// honesty"}</span>
-            <h2>what moves, and what doesn&apos;t.</h2>
-            <p className="body-lg">
-              No tool can move everything, and anyone who says otherwise is selling you the
-              checklist. Here&apos;s the real line.
-            </p>
-            <div className="moves-grid">
+            <Reveal>
+              <span className="eyebrow mint">// honesty</span>
+              <h2>what moves, and what doesn&apos;t.</h2>
+              <p className="body-lg">
+                No tool can move everything, and anyone who says otherwise is selling you the
+                checklist. Here&apos;s the real line.
+              </p>
+            </Reveal>
+            <Reveal className="moves-grid" delay={80}>
               <div className="mcol yes">
                 <div className="mhead">→ moves cleanly</div>
                 <ul>
@@ -270,18 +254,23 @@ export default function Home() {
                   </li>
                 </ul>
               </div>
-            </div>
-            <p className="moves-foot">
-              You see exactly what transferred and what needs review. <b>Before you commit, not after.</b>
-            </p>
+            </Reveal>
+            <Reveal>
+              <p className="moves-foot">
+                You see exactly what transferred and what needs review.{" "}
+                <b>Before you commit, not after.</b>
+              </p>
+            </Reveal>
           </div>
         </section>
 
         <section className="block" id="how">
           <div className="wrap">
-            <span className="eyebrow">{"// how it works"}</span>
-            <h2>three steps. one schema in the middle.</h2>
-            <div className="steps">
+            <Reveal>
+              <span className="eyebrow">// how it works</span>
+              <h2>three steps. one schema in the middle.</h2>
+            </Reveal>
+            <Reveal className="steps" delay={80}>
               <Step number="01" title="read">
                 Pull contacts, fields, segments, templates, and flow definitions straight from the
                 source platform&apos;s API. Dry-run locally before writing anything.
@@ -294,20 +283,25 @@ export default function Home() {
                 Write the normalized graph into the destination and produce a report: moved, partial,
                 skipped, and manual review.
               </Step>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="block" id="schema">
           <div className="wrap">
-            <span className="eyebrow mint">{"// the standard"}</span>
-            <h2>one open schema for portable email automation.</h2>
-            <div className="schema-grid">
+            <Reveal>
+              <span className="eyebrow mint">// the standard</span>
+              <h2>one open schema for portable email automation.</h2>
+            </Reveal>
+            <Reveal className="schema-grid" delay={60}>
               <div>
                 <p className="body-lg">
                   The hard part was never reading flows. It&apos;s that every platform models them
                   differently. Klaviyo triggers on metrics, Customer.io on events, Mailchimp on
-                  lists. <b>mailexodus defines a normalized shape every adapter reads into and writes out of.</b>
+                  lists.{" "}
+                  <b>
+                    mailexodus defines a normalized shape every adapter reads into and writes out of.
+                  </b>
                 </p>
                 <div className="schema-links">
                   <a href="https://github.com/Sequenzy/mailexodus/tree/main/packages/mailexodus/lib">
@@ -331,15 +325,17 @@ export default function Home() {
                 {"\n"}    - <span className="k">split</span>:
                 {"\n"}        <span className="p">if</span>: <span className="s">opened</span>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="block" id="run">
           <div className="wrap">
-            <span className="eyebrow">{"// two ways to run it"}</span>
-            <h2>a command, or an agent.</h2>
-            <div className="ways">
+            <Reveal>
+              <span className="eyebrow">// two ways to run it</span>
+              <h2>a command, or an agent.</h2>
+            </Reveal>
+            <Reveal className="ways" delay={80}>
               <div className="way">
                 <span className="wt">cli</span>
                 <h3>run it yourself</h3>
@@ -356,19 +352,21 @@ export default function Home() {
                   migration, flag gaps, and prepare the command you approve.
                 </p>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="block" id="platforms">
           <div className="wrap">
-            <span className="eyebrow">{"// adapters"}</span>
-            <h2>bring your old tool.</h2>
-            <p className="body-lg">
-              Read-side adapters available or in progress. Destination adapters use the same
-              portable schema, so new write targets can be added without rewriting every source.
-            </p>
-            <div className="chips">
+            <Reveal>
+              <span className="eyebrow">// adapters</span>
+              <h2>bring your old tool.</h2>
+              <p className="body-lg">
+                Read-side adapters available or in progress. Destination adapters use the same
+                portable schema, so new write targets can be added without rewriting every source.
+              </p>
+            </Reveal>
+            <Reveal className="chips" delay={60}>
               {platforms.map((platform) => (
                 <Link className="chip" href="/migrations" key={platform.slug}>
                   {platform.name.toLowerCase()}
@@ -377,56 +375,115 @@ export default function Home() {
               <a className="chip pr" href="https://github.com/Sequenzy/mailexodus/issues/new">
                 your tool? open a pr →
               </a>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="block" id="routes">
           <div className="wrap">
-            <span className="eyebrow mint">{"// public migration pages"}</span>
-            <h2>popular paths are already mapped.</h2>
-            <p className="body-lg">
-              Each route explains the source quirks, destination mapping, dry-run report, and the
-              unsupported objects that need operator review. There are also listicles for teams
-              comparing alternatives before they migrate.
-            </p>
-            <div className="migration-grid">
-              {featured.map((pair) => (
-                <Link className="migration-card" href={`/migrating-from/${pair.from.slug}/to/${pair.to.slug}`} key={pair.slug}>
-                  <span className="route">
-                    /migrating-from/{pair.from.slug}/to/{pair.to.slug}
-                  </span>
-                  <h3>{pair.title}</h3>
-                  <p>{pair.description}</p>
+            <Reveal>
+              <span className="eyebrow mint">// migration pages</span>
+              <h2>pick the platform you&apos;re leaving.</h2>
+              <p className="body-lg">
+                Every supported source has its own page — real API coverage, adapter notes, and a
+                live dry-run you can run against any destination. Plus an alternatives guide for each.
+              </p>
+            </Reveal>
+            <Reveal className="migration-grid" delay={80}>
+              {featuredFrom.map((platform) => (
+                <Link
+                  className="migration-card"
+                  href={`/migrate-from/${platform.slug}`}
+                  key={platform.slug}
+                >
+                  <span className="route">/migrate-from/{platform.slug}</span>
+                  <h3>Migrate from {platform.name}</h3>
+                  <p>
+                    {platform.mode} — move {platform.supportedGroups.slice(0, 4).join(", ")}, and
+                    more, with an explicit can/cannot-migrate report.
+                  </p>
                 </Link>
               ))}
-            </div>
-            <div className="text-links">
-              <Link href="/migrations">see every migration page →</Link>
-              <Link href="/alternatives/klaviyo">read a sample alternatives page →</Link>
-            </div>
+            </Reveal>
+            <Reveal>
+              <div className="text-links">
+                <Link href="/migrations">see every migrate-from &amp; migrate-to page →</Link>
+                <Link href="/alternatives/klaviyo">read a sample alternatives page →</Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="block" id="faq">
+          <div className="wrap">
+            <Reveal>
+              <span className="eyebrow">// questions</span>
+              <h2>the things you&apos;re actually wondering.</h2>
+            </Reveal>
+            <Reveal className="faq" delay={60}>
+              <Faq q="Is mailexodus really free?">
+                Yes. It&apos;s open source under the MIT license and runs on your own machine. There
+                is no account, no paywall, and no &ldquo;contact sales&rdquo; to get a migration
+                report. Sequenzy sponsors the project as the first write destination, but the CLI,
+                the schema, and every source adapter are free to use and fork.
+              </Faq>
+              <Faq q="Does my subscriber data leave my computer?">
+                A dry run inspects your source provider and produces a report locally &mdash; nothing
+                is written anywhere. Use read-only API keys for inspection, and only add destination
+                write scopes when you&apos;ve reviewed the report and run <code>--commit</code>{" "}
+                yourself.
+              </Faq>
+              <Faq q="What happens to my deliverability and sender reputation?">
+                It stays behind, because it has to. Reputation is earned per-platform and can&apos;t
+                be exported by anyone. mailexodus is explicit about this: plan domain authentication
+                and a warmup window, and keep the old platform live until the new one is trusted.
+              </Faq>
+              <Faq q="Can it actually move my automations and flows?">
+                Where the source API exposes them, yes &mdash; triggers, delays, conditional splits,
+                and sends are normalized into the portable schema. Branch logic that an API
+                won&apos;t fully reveal is flagged as <b>needs review</b> rather than silently
+                dropped, so you activate it deliberately.
+              </Faq>
+              <Faq q="Which platforms can I migrate between?">
+                {sourceCount}+ sources today &mdash; Klaviyo, Mailchimp, Customer.io, ActiveCampaign,
+                Brevo, MailerLite, HubSpot, and more. Sequenzy is the live write target; other
+                destinations receive the normalized schema handoff while their write adapters land.
+                Run the planner above for any pair.
+              </Faq>
+              <Faq q="Can an AI agent run the migration for me?">
+                Yes. mailexodus ships as an MCP server and a bundled agent skill. An agent can list
+                adapters, inspect coverage, generate the dry-run report, and stage the exact command
+                &mdash; then hand it to you for approval before anything is committed.
+              </Faq>
+            </Reveal>
           </div>
         </section>
 
         <section className="finale" id="get">
-          <div className="wrap">
-            <span className="eyebrow">{"// it's free, it's yours"}</span>
-            <h2>stop being held hostage by an export button.</h2>
-            <div className="cli-row">
-              <div className="cli">
-                <span className="prompt">$</span>
-                <code>npx mailexodus@latest migrate --dry-run</code>
-                <CopyCommand command="npx mailexodus@latest migrate --dry-run" />
+          <div className="wrap wrap-narrow">
+            <Reveal>
+              <span className="eyebrow">// it&apos;s free, it&apos;s yours</span>
+              <h2>stop being held hostage by an export button.</h2>
+              <p className="lede">
+                Your audience, your automations, your years of work. Take them with you &mdash; in
+                one command.
+              </p>
+              <div className="cli-row">
+                <div className="cli">
+                  <span className="prompt">$</span>
+                  <code>npx mailexodus@latest migrate --dry-run</code>
+                  <CopyCommand command="npx mailexodus@latest migrate --dry-run" />
+                </div>
               </div>
-            </div>
-            <div className="cli-row">
-              <a className="btn-primary" href="https://github.com/Sequenzy/mailexodus">
-                star on github
-              </a>
-              <a className="btn-ghost" href="https://www.npmjs.com/package/mailexodus">
-                npm package →
-              </a>
-            </div>
+              <div className="cli-row">
+                <a className="btn-primary" href="https://github.com/Sequenzy/mailexodus">
+                  star on github <GitHubStars /> <span>→</span>
+                </a>
+                <a className="btn-ghost" href="https://www.npmjs.com/package/mailexodus">
+                  npm package
+                </a>
+              </div>
+            </Reveal>
           </div>
         </section>
       </main>
@@ -435,7 +492,15 @@ export default function Home() {
   );
 }
 
-function Step({ number, title, children }: { number: string; title: string; children: React.ReactNode }) {
+function Step({
+  number,
+  title,
+  children,
+}: {
+  number: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="step">
       <span className="num">{number}</span>
@@ -444,5 +509,17 @@ function Step({ number, title, children }: { number: string; title: string; chil
       </h3>
       <p>{children}</p>
     </div>
+  );
+}
+
+function Faq({ q, children }: { q: string; children: React.ReactNode }) {
+  return (
+    <details className="faq-item">
+      <summary>
+        {q}
+        <span className="q-mark" aria-hidden="true" />
+      </summary>
+      <div className="faq-a">{children}</div>
+    </details>
   );
 }

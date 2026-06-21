@@ -1,0 +1,516 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CopyCommand } from "@/components/landing-interactions";
+import { destinationPlatforms, getPlatform, sourcePlatforms } from "@/lib/migrations";
+import { canonicalGroups, getCoverageMatrix } from "@/lib/provider-coverage";
+
+type GroupStatus = "ok" | "warn" | "bad";
+
+type PickerOption = {
+  slug: string;
+  name: string;
+  meta: string;
+  group: string;
+  badge?: "live" | "planned";
+};
+
+const sources = sourcePlatforms.filter((platform) => platform.slug !== "other");
+const destinations = destinationPlatforms;
+
+const CATEGORY_ORDER = ["automation", "crm", "email", "transactional", "newsletter", "commerce"];
+
+function byCategory(a: { category: string; name: string }, b: { category: string; name: string }) {
+  return (
+    CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) ||
+    a.name.localeCompare(b.name)
+  );
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function resolveSeed(initialFrom: string, initialTo: string) {
+  let from = sources.some((platform) => platform.slug === initialFrom) ? initialFrom : "klaviyo";
+  let to = destinations.some((platform) => platform.slug === initialTo) ? initialTo : "sequenzy";
+  if (from === to) {
+    from = sources.find((platform) => platform.slug !== to)?.slug ?? "klaviyo";
+  }
+  return { from, to };
+}
+
+export function MigrationPlanner({
+  initialFrom = "klaviyo",
+  initialTo = "sequenzy",
+}: {
+  initialFrom?: string;
+  initialTo?: string;
+}) {
+  const seed = resolveSeed(initialFrom, initialTo);
+  const [from, setFrom] = useState(seed.from);
+  const [to, setTo] = useState(seed.to);
+  const [step, setStep] = useState(0);
+  const [nonce, setNonce] = useState(0);
+
+  const fromPlatform = getPlatform(from) ?? sources[0];
+  const toPlatform = getPlatform(to) ?? destinations[0];
+
+  const model = useMemo(
+    () => buildModel(fromPlatform.slug, toPlatform.slug),
+    [fromPlatform.slug, toPlatform.slug],
+  );
+  const lines = model.lines;
+  const reportVisible = step >= lines.length;
+
+  const fromOptions = useMemo<PickerOption[]>(
+    () =>
+      sources
+        .filter((platform) => platform.slug !== to)
+        .slice()
+        .sort(byCategory)
+        .map((platform) => ({
+          slug: platform.slug,
+          name: platform.name,
+          meta: platform.category,
+          group: platform.category,
+        })),
+    [to],
+  );
+
+  const toOptions = useMemo<PickerOption[]>(() => {
+    const planned = destinations
+      .filter((platform) => platform.slug !== "sequenzy" && platform.slug !== from)
+      .slice()
+      .sort(byCategory)
+      .map(
+        (platform): PickerOption => ({
+          slug: platform.slug,
+          name: platform.name,
+          meta: "planned",
+          group: "planned · schema handoff",
+          badge: "planned",
+        }),
+      );
+    return [
+      { slug: "sequenzy", name: "Sequenzy", meta: "live", group: "live write adapter", badge: "live" },
+      ...planned,
+    ];
+  }, [from]);
+
+  // (re)run the stream whenever the route changes or run is pressed
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setStep(lines.length);
+      return;
+    }
+
+    setStep(0);
+    let index = 0;
+    const id = window.setInterval(() => {
+      index += 1;
+      setStep(index);
+      if (index >= lines.length) {
+        window.clearInterval(id);
+      }
+    }, 250);
+
+    return () => window.clearInterval(id);
+  }, [from, to, nonce, lines.length]);
+
+  const canSwap = sources.some((platform) => platform.slug === to);
+
+  function changeFrom(next: string) {
+    setFrom(next);
+    if (next === to) setTo("sequenzy");
+  }
+
+  function swap() {
+    if (!canSwap) return;
+    setFrom(to);
+    setTo(from);
+  }
+
+  function shuffle() {
+    const nextFrom = sources[Math.floor(Math.random() * sources.length)].slug;
+    const pool = ["sequenzy", ...destinations.filter((d) => d.slug !== "sequenzy" && d.slug !== nextFrom).map((d) => d.slug)];
+    const nextTo = pool[Math.floor(Math.random() * pool.length)];
+    setFrom(nextFrom);
+    setTo(nextTo);
+    if (nextFrom === from && nextTo === to) setNonce((value) => value + 1);
+  }
+
+  const command = `npx mailexodus@latest migrate --from ${fromPlatform.slug} --to ${toPlatform.slug} --dry-run`;
+  const isNativeDest = toPlatform.slug === "sequenzy";
+
+  return (
+    <div className="planner">
+      <div className="pickbar">
+        <div className="pickbar-row">
+          <ProviderPicker
+            label="migrate from"
+            accent="amber"
+            value={from}
+            options={fromOptions}
+            onChange={changeFrom}
+          />
+          <button
+            className="pickbar-swap"
+            type="button"
+            onClick={swap}
+            disabled={!canSwap}
+            aria-label="Swap source and destination"
+            title={canSwap ? "Swap source and destination" : "Sequenzy is a write-only destination"}
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M7 4v13M7 4 4 7M7 4l3 3M17 20V7M17 20l3-3M17 20l-3-3"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <ProviderPicker
+            label="migrate to"
+            accent="mint"
+            value={to}
+            options={toOptions}
+            onChange={setTo}
+          />
+        </div>
+        <div className="pickbar-row actions">
+          <button className="pickbar-btn" type="button" onClick={shuffle}>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <path
+                d="M3 7h4l8 10h6M3 17h4l3-3.5M21 17l-2.5 2.5M21 17l-2.5-2.5M14.5 8 21 8M21 7l-2.5-2.5M21 7l-2.5 2.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            shuffle
+          </button>
+          <button className="pickbar-run" type="button" onClick={() => setNonce((value) => value + 1)}>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M6 4l13 8-13 8V4Z" fill="currentColor" />
+            </svg>
+            run dry-run
+          </button>
+        </div>
+      </div>
+
+      <div className="planner-body">
+        <div className="planner-summary">
+          <div className={`ps-result ${reportVisible ? "in" : ""}`}>
+            {reportVisible ? (
+              <>
+                <div className="ps-verdict">
+                  <span className="ps-num">
+                    {model.counts.ok}
+                    <span className="ps-of">/{model.counts.total}</span>
+                  </span>
+                  <span className="ps-cap">
+                    object types move cleanly from <b>{fromPlatform.name}</b>
+                  </span>
+                </div>
+                <div className="po-report">
+                  <Bar kind="ok" label="moves cleanly" value={model.counts.ok} total={model.counts.total} />
+                  <Bar kind="warn" label="needs review" value={model.counts.warn} total={model.counts.total} />
+                  <Bar kind="bad" label="stays behind" value={model.counts.bad} total={model.counts.total} />
+                </div>
+                <div className="po-tags">
+                  {model.groups.map((group) => (
+                    <span className="po-tag" key={group.name}>
+                      <span className={`d ${group.status}`} />
+                      {group.name}
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="ps-analyzing">
+                <span className="ps-spin" /> analyzing {fromPlatform.name}…
+              </div>
+            )}
+          </div>
+
+          <div className="planner-meta">
+            <div className="pm-row">
+              <span className="k">source mode</span>
+              <span className="v amber">{fromPlatform.mode}</span>
+            </div>
+            <div className="pm-row">
+              <span className="k">object types read</span>
+              <span className="v">{fromPlatform.supportedGroups.length}</span>
+            </div>
+            <div className="pm-row">
+              <span className="k">writes {toPlatform.name}</span>
+              <span className={`v ${isNativeDest ? "mint" : "amber"}`}>
+                {isNativeDest ? "live" : "planned"}
+              </span>
+            </div>
+            <div className="pm-row">
+              <span className="k">data leaves machine</span>
+              <span className="v mint">no · dry-run</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="planner-out">
+          <div className="po-cmd">
+            <span className="prompt">$</span>
+            <code>{command}</code>
+            <CopyCommand command={command} />
+          </div>
+
+          <div className="po-screen" aria-live="polite">
+            {lines.slice(0, step).map((line, index) => (
+              <div className="line" key={index} dangerouslySetInnerHTML={{ __html: line }} />
+            ))}
+            {!reportVisible ? <span className="po-caret" /> : null}
+          </div>
+
+          <div className="po-foot">
+            <span className="pf-note">
+              {reportVisible
+                ? isNativeDest
+                  ? "report ready · nothing written · review, then --commit"
+                  : `report ready · ${toPlatform.name} adapter is planned, schema handoff included`
+                : "running…"}
+            </span>
+            <Link href={`/migrate-from/${fromPlatform.slug}`}>
+              open the {fromPlatform.name} migration guide →
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProviderPicker({
+  label,
+  value,
+  options,
+  onChange,
+  accent,
+}: {
+  label: string;
+  value: string;
+  options: PickerOption[];
+  onChange: (slug: string) => void;
+  accent: "amber" | "mint";
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const selected = options.find((option) => option.slug === value) ?? options[0];
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((option) => option.name.toLowerCase().includes(q));
+  }, [options, query]);
+
+  // group filtered options, preserving order
+  const groups = useMemo(() => {
+    const out: { key: string; items: PickerOption[] }[] = [];
+    for (const option of filtered) {
+      let group = out.find((entry) => entry.key === option.group);
+      if (!group) {
+        group = { key: option.group, items: [] };
+        out.push(group);
+      }
+      group.items.push(option);
+    }
+    return out;
+  }, [filtered]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onPointer = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      const index = Math.max(0, filtered.findIndex((option) => option.slug === value));
+      setActive(index);
+      const id = window.setTimeout(() => inputRef.current?.focus(), 20);
+      return () => window.clearTimeout(id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function choose(slug: string) {
+    onChange(slug);
+    setOpen(false);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive((index) => Math.min(filtered.length - 1, index + 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((index) => Math.max(0, index - 1));
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (filtered[active]) choose(filtered[active].slug);
+    } else if (event.key === "Escape") {
+      setOpen(false);
+    }
+  }
+
+  return (
+    <div className={`picker ${accent} ${open ? "open" : ""}`} ref={rootRef}>
+      <button
+        className="picker-trigger"
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span className="pk-label">{label}</span>
+        <span className="pk-value">
+          <span className="pk-name">{selected.name}</span>
+          <span className={`pk-meta ${selected.badge ?? ""}`}>{selected.meta}</span>
+        </span>
+        <span className="pk-caret" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+            <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
+
+      {open ? (
+        <div className="picker-pop">
+          <div className="picker-search">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.7" />
+              <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            </svg>
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActive(0);
+              }}
+              onKeyDown={onKeyDown}
+              placeholder={`search ${options.length} platforms…`}
+              aria-label={`Search ${label}`}
+            />
+          </div>
+          <div className="picker-list" role="listbox">
+            {groups.map((group) => (
+              <div className="picker-group" key={group.key}>
+                <div className="pk-group-head">{group.key}</div>
+                {group.items.map((option) => {
+                  const index = filtered.indexOf(option);
+                  return (
+                    <button
+                      key={option.slug}
+                      type="button"
+                      role="option"
+                      aria-selected={option.slug === value}
+                      className={`pk-option ${option.slug === value ? "sel" : ""} ${index === active ? "active" : ""}`}
+                      onMouseEnter={() => setActive(index)}
+                      onClick={() => choose(option.slug)}
+                    >
+                      <span className="pk-opt-name">{option.name}</span>
+                      <span className={`pk-opt-meta ${option.badge ?? ""}`}>{option.meta}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            {filtered.length === 0 ? <div className="pk-empty">no platform matches “{query}”</div> : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Bar({
+  kind,
+  label,
+  value,
+  total,
+}: {
+  kind: GroupStatus;
+  label: string;
+  value: number;
+  total: number;
+}) {
+  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+  return (
+    <div className={`po-bar ${kind}`}>
+      <span className="pb-label">{label}</span>
+      <span className="pb-track">
+        <span className="pb-fill" style={{ "--w": `${pct}%` } as React.CSSProperties} />
+      </span>
+      <span className="pb-num">{value}</span>
+    </div>
+  );
+}
+
+function buildModel(fromSlug: string, toSlug: string) {
+  const fromPlatform = getPlatform(fromSlug) ?? sources[0];
+  const toPlatform = getPlatform(toSlug) ?? destinations[0];
+  const coverage = getCoverageMatrix(fromPlatform);
+  const reviewSet = new Set(
+    coverage.needsReview.filter((item) => (canonicalGroups as readonly string[]).includes(item)),
+  );
+  const supported = new Set(fromPlatform.supportedGroups);
+
+  const groups = canonicalGroups.map((name) => {
+    let status: GroupStatus = "bad";
+    if (supported.has(name)) {
+      status = reviewSet.has(name) ? "warn" : "ok";
+    }
+    return { name, status };
+  });
+
+  const ok = groups.filter((group) => group.status === "ok").length;
+  const warn = groups.filter((group) => group.status === "warn").length;
+  const bad = groups.filter((group) => group.status === "bad").length;
+  const read = fromPlatform.supportedGroups.slice(0, 6).join(", ");
+  const isNativeDest = toPlatform.slug === "sequenzy";
+
+  const lines = [
+    `<span class="dim">→ connecting to ${fromPlatform.name} API…</span>  <span class="ok">authenticated ✓</span>`,
+    `<span class="dim">→ reading source objects…</span>  <span class="ok">${fromPlatform.supportedGroups.length} types ✓</span>`,
+    `   <span class="dim">${read}${fromPlatform.supportedGroups.length > 6 ? ", …" : ""}</span>`,
+    `<span class="dim">→ normalizing to portable schema</span> <span class="vl">v0.1</span><span class="dim">…</span>  <span class="ok">done ✓</span>`,
+    isNativeDest
+      ? `<span class="dim">→ rendering ${toPlatform.name} objects…</span>  <span class="ok">staged ✓</span>`
+      : `<span class="dim">→ ${toPlatform.name} adapter planned — emitting schema handoff…</span>  <span class="warn">handoff ✓</span>`,
+    `<span class="dim">→ 0 writes performed</span> <span class="dim">(dry-run)</span>`,
+    `<span class="head">migration report · ${fromPlatform.name} → ${toPlatform.name}</span>`,
+  ];
+
+  return {
+    lines,
+    groups,
+    counts: { ok, warn, bad, total: groups.length },
+  };
+}

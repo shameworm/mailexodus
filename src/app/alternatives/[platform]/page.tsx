@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyCommand } from "@/components/landing-interactions";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
-import { getAlternativesFor, getPlatform, platforms } from "@/lib/migrations";
+import { fromPlatforms, getAlternativesFor, getPlatform } from "@/lib/migrations";
 import { getCoverageMatrix } from "@/lib/provider-coverage";
 
 type Props = {
@@ -12,15 +12,22 @@ type Props = {
   }>;
 };
 
+function isComparable(slug: string) {
+  const platform = getPlatform(slug);
+  return platform && platform.slug !== "sequenzy" && platform.slug !== "other"
+    ? platform
+    : undefined;
+}
+
 export function generateStaticParams() {
-  return platforms.map((platform) => ({
+  return fromPlatforms.map((platform) => ({
     platform: platform.slug,
   }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { platform: slug } = await params;
-  const platform = getPlatform(slug);
+  const platform = isComparable(slug);
 
   if (!platform) {
     return {
@@ -36,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AlternativesPage({ params }: Props) {
   const { platform: slug } = await params;
-  const platform = getPlatform(slug);
+  const platform = isComparable(slug);
 
   if (!platform) {
     notFound();
@@ -52,6 +59,13 @@ export default async function AlternativesPage({ params }: Props) {
       <main>
         <section className="page-hero">
           <div className="wrap">
+            <div className="crumbs">
+              <Link href="/">home</Link>
+              <span className="sep">/</span>
+              <Link href="/migrations">migrations</Link>
+              <span className="sep">/</span>
+              <span>{platform.name} alternatives</span>
+            </div>
             <span className="eyebrow">{"// alternatives"}</span>
             <h1>
               21+ best <span className="accent">{platform.name}</span> alternatives.
@@ -136,7 +150,7 @@ export default async function AlternativesPage({ params }: Props) {
                     ))}
                   </ul>
                 </div>
-                <div className="mcol yes">
+                <div className="mcol review">
                   <div className="mhead">needs review</div>
                   <ul>
                     {(coverage.needsReview.length ? coverage.needsReview : ["provider limitations still need final operator review"]).map((item) => (
@@ -202,8 +216,10 @@ export default async function AlternativesPage({ params }: Props) {
                 </div>
               </div>
               <div className="text-links">
-                <Link href="/migrations">compare migration routes for {platform.name} →</Link>
-                <Link href="/#coverage">see provider coverage →</Link>
+                <Link href={`/migrate-from/${platform.slug}`}>
+                  see the {platform.name} migration guide →
+                </Link>
+                <Link href="/#planner">try the migration planner →</Link>
               </div>
             </article>
           </div>

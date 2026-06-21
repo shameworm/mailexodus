@@ -1,13 +1,13 @@
 <svg width="720" height="180" viewBox="0 0 720 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
   <title id="title">mailexodus logo</title>
-  <desc id="desc">A migration path mark with mailexodus wordmark.</desc>
-  <rect width="720" height="180" fill="#0C1A1D"/>
+  <desc id="desc">A migration path mark with the mailexodus wordmark.</desc>
+  <rect width="720" height="180" fill="#0a181b"/>
   <g transform="translate(48 46)">
-    <rect x="0" y="0" width="88" height="88" rx="0" fill="#0F2125" stroke="#ECE7DD" stroke-opacity=".14" stroke-width="2"/>
-    <path d="M22 28h30c10 0 18 8 18 18s-8 18-18 18H22" stroke="#F0A23C" stroke-width="8" stroke-linecap="square"/>
-    <path d="M36 46h58" stroke="#5FD2AE" stroke-width="8" stroke-linecap="square"/>
-    <path d="M78 30l18 16-18 16" stroke="#5FD2AE" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="1" y="1" width="86" height="86" fill="#071316" stroke="#f1ece2" stroke-opacity=".18" stroke-width="2"/>
+    <path d="M22 28h30c10 0 18 8 18 18s-8 18-18 18H22" stroke="#f3a83f" stroke-width="8" stroke-linecap="square"/>
+    <path d="M36 46h40" stroke="#63d8b2" stroke-width="8" stroke-linecap="square"/>
+    <path d="M64 30l18 16-18 16" stroke="#63d8b2" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
   </g>
-  <text x="168" y="105" fill="#ECE7DD" font-family="JetBrains Mono, ui-monospace, monospace" font-size="46" font-weight="700">mailexodus</text>
-  <text x="170" y="136" fill="#93A6A3" font-family="JetBrains Mono, ui-monospace, monospace" font-size="16">leave the platform · take the flows</text>
+  <text x="168" y="105" fill="#f1ece2" font-family="JetBrains Mono, ui-monospace, monospace" font-size="46" font-weight="700">mailexodus</text>
+  <text x="170" y="136" fill="#9bb0ac" font-family="JetBrains Mono, ui-monospace, monospace" font-size="16">leave the platform · take the flows</text>
 </svg>
