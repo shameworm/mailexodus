@@ -654,6 +654,64 @@ a {
   color: var(--muted-2);
 }
 
+/* cycling tool tiles */
+.pl-sub {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.pl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  animation: pipeSwap 0.55s var(--ease) both;
+}
+
+@keyframes pipeSwap {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.95);
+  }
+}
+
+.pl-tile {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--ink-2), var(--ink-0));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.pl-tile .plogo {
+  border: 0;
+  background: transparent;
+}
+
+.pl-name {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pl-name.amber {
+  color: var(--amber);
+}
+
+.pl-name.mint,
+.pl-name.mint-dim {
+  color: var(--mint);
+}
+
+.pl-star {
+  color: var(--amber);
+}
+
 .graph {
   width: 128px;
   height: 118px;
@@ -1131,13 +1189,13 @@ a {
 
 .picker-trigger {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "label caret"
-    "value caret";
-  gap: 4px 12px;
+    "logo label caret"
+    "logo value caret";
+  gap: 3px 13px;
   width: 100%;
-  padding: 13px 15px;
+  padding: 12px 15px;
   border: 1px solid var(--line);
   background: var(--ink);
   color: var(--paper);
@@ -1279,18 +1337,25 @@ a {
 }
 
 .pk-option {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "logo name meta";
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 2px 11px;
   width: 100%;
   padding: 9px 10px;
   border: 0;
+  border-left: 2px solid transparent;
   background: transparent;
   color: var(--paper-dim);
   cursor: pointer;
   text-align: left;
   transition: background 0.1s;
+}
+
+.pk-opt-logo {
+  grid-area: logo;
+  align-self: center;
 }
 
 .pk-option.active {
@@ -1299,7 +1364,7 @@ a {
 }
 
 .pk-opt-name {
-  position: relative;
+  grid-area: name;
   overflow: hidden;
   font-family: var(--font-display);
   font-size: 14px;
@@ -1318,18 +1383,69 @@ a {
 }
 
 .pk-opt-meta {
-  flex-shrink: 0;
+  grid-area: meta;
   color: var(--muted-2);
   font-family: var(--font-mono);
   font-size: 11px;
 }
 
-.pk-opt-meta.live {
+.pk-opt-meta.feat {
   color: var(--mint);
 }
 
-.pk-opt-meta.planned {
-  color: var(--amber);
+/* featured (Sequenzy) */
+.pk-option.featured {
+  grid-template-areas:
+    "logo name meta"
+    "logo note note";
+  padding: 11px 10px;
+  border-left-color: var(--mint);
+  background: linear-gradient(180deg, var(--mint-soft), transparent);
+}
+
+.pk-option.featured.active {
+  background: linear-gradient(180deg, rgba(99, 216, 178, 0.22), rgba(255, 255, 255, 0.04));
+}
+
+.pk-option.featured .pk-opt-name {
+  color: var(--mint);
+}
+
+.pk-opt-note {
+  grid-area: note;
+  color: var(--mint-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* provider logo (favicon → monogram fallback), square brutalist tile */
+.plogo {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line-soft);
+}
+
+.plogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.plogo-mono {
+  background: var(--ink);
+  border-color: var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pk-logo {
+  grid-area: logo;
+  align-self: center;
 }
 
 .pk-empty {

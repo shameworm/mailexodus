@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyCommand } from "@/components/landing-interactions";
+import { ProviderLogo } from "@/components/provider-logo";
 import { destinationPlatforms, getPlatform, sourcePlatforms } from "@/lib/migrations";
 import { canonicalGroups, getCoverageMatrix } from "@/lib/provider-coverage";
 
@@ -13,11 +14,15 @@ type PickerOption = {
   name: string;
   meta: string;
   group: string;
-  badge?: "live" | "planned";
+  featured?: boolean;
+  tagline?: string;
 };
 
 const sources = sourcePlatforms.filter((platform) => platform.slug !== "other");
 const destinations = destinationPlatforms;
+
+const DEFAULT_TO = "mailchimp";
+const SEQUENZY_TAGLINE = "the AI-native marketing platform — built for migrations";
 
 const CATEGORY_ORDER = ["automation", "crm", "email", "transactional", "newsletter", "commerce"];
 
@@ -37,7 +42,7 @@ function prefersReducedMotion() {
 
 function resolveSeed(initialFrom: string, initialTo: string) {
   let from = sources.some((platform) => platform.slug === initialFrom) ? initialFrom : "klaviyo";
-  let to = destinations.some((platform) => platform.slug === initialTo) ? initialTo : "sequenzy";
+  let to = destinations.some((platform) => platform.slug === initialTo) ? initialTo : DEFAULT_TO;
   if (from === to) {
     from = sources.find((platform) => platform.slug !== to)?.slug ?? "klaviyo";
   }
@@ -46,7 +51,7 @@ function resolveSeed(initialFrom: string, initialTo: string) {
 
 export function MigrationPlanner({
   initialFrom = "klaviyo",
-  initialTo = "sequenzy",
+  initialTo = DEFAULT_TO,
 }: {
   initialFrom?: string;
   initialTo?: string;
@@ -83,23 +88,25 @@ export function MigrationPlanner({
   );
 
   const toOptions = useMemo<PickerOption[]>(() => {
-    const planned = destinations
+    const featured: PickerOption = {
+      slug: "sequenzy",
+      name: "Sequenzy",
+      meta: "AI-native",
+      group: "recommended",
+      featured: true,
+      tagline: SEQUENZY_TAGLINE,
+    };
+    const rest = destinations
       .filter((platform) => platform.slug !== "sequenzy" && platform.slug !== from)
       .slice()
       .sort(byCategory)
-      .map(
-        (platform): PickerOption => ({
-          slug: platform.slug,
-          name: platform.name,
-          meta: "planned",
-          group: "planned · schema handoff",
-          badge: "planned",
-        }),
-      );
-    return [
-      { slug: "sequenzy", name: "Sequenzy", meta: "live", group: "live write adapter", badge: "live" },
-      ...planned,
-    ];
+      .map((platform) => ({
+        slug: platform.slug,
+        name: platform.name,
+        meta: platform.category,
+        group: platform.category,
+      }));
+    return [featured, ...rest];
   }, [from]);
 
   // (re)run the stream whenever the route changes or run is pressed
@@ -137,7 +144,9 @@ export function MigrationPlanner({
 
   function shuffle() {
     const nextFrom = sources[Math.floor(Math.random() * sources.length)].slug;
-    const pool = ["sequenzy", ...destinations.filter((d) => d.slug !== "sequenzy" && d.slug !== nextFrom).map((d) => d.slug)];
+    const pool = destinations
+      .filter((platform) => platform.slug !== nextFrom)
+      .map((platform) => platform.slug);
     const nextTo = pool[Math.floor(Math.random() * pool.length)];
     setFrom(nextFrom);
     setTo(nextTo);
@@ -145,7 +154,6 @@ export function MigrationPlanner({
   }
 
   const command = `npx mailexodus@latest migrate --from ${fromPlatform.slug} --to ${toPlatform.slug} --dry-run`;
-  const isNativeDest = toPlatform.slug === "sequenzy";
 
   return (
     <div className="planner">
@@ -252,9 +260,7 @@ export function MigrationPlanner({
             </div>
             <div className="pm-row">
               <span className="k">writes {toPlatform.name}</span>
-              <span className={`v ${isNativeDest ? "mint" : "amber"}`}>
-                {isNativeDest ? "live" : "planned"}
-              </span>
+              <span className="v mint">live</span>
             </div>
             <div className="pm-row">
               <span className="k">data leaves machine</span>
@@ -280,9 +286,7 @@ export function MigrationPlanner({
           <div className="po-foot">
             <span className="pf-note">
               {reportVisible
-                ? isNativeDest
-                  ? "report ready · nothing written · review, then --commit"
-                  : `report ready · ${toPlatform.name} adapter is planned, schema handoff included`
+                ? "report ready · nothing written · review, then --commit"
                 : "running…"}
             </span>
             <Link href={`/migrate-from/${fromPlatform.slug}`}>
@@ -322,7 +326,6 @@ function ProviderPicker({
     return options.filter((option) => option.name.toLowerCase().includes(q));
   }, [options, query]);
 
-  // group filtered options, preserving order
   const groups = useMemo(() => {
     const out: { key: string; items: PickerOption[] }[] = [];
     for (const option of filtered) {
@@ -338,7 +341,6 @@ function ProviderPicker({
 
   useEffect(() => {
     if (!open) return;
-
     const onPointer = (event: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
         setOpen(false);
@@ -388,10 +390,13 @@ function ProviderPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
       >
+        <span className="pk-logo">
+          <ProviderLogo slug={selected.slug} name={selected.name} size={28} />
+        </span>
         <span className="pk-label">{label}</span>
         <span className="pk-value">
           <span className="pk-name">{selected.name}</span>
-          <span className={`pk-meta ${selected.badge ?? ""}`}>{selected.meta}</span>
+          <span className={`pk-meta ${selected.featured ? "feat" : ""}`}>{selected.meta}</span>
         </span>
         <span className="pk-caret" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
@@ -431,12 +436,19 @@ function ProviderPicker({
                       type="button"
                       role="option"
                       aria-selected={option.slug === value}
-                      className={`pk-option ${option.slug === value ? "sel" : ""} ${index === active ? "active" : ""}`}
+                      title={option.tagline}
+                      className={`pk-option ${option.featured ? "featured" : ""} ${option.slug === value ? "sel" : ""} ${index === active ? "active" : ""}`}
                       onMouseEnter={() => setActive(index)}
                       onClick={() => choose(option.slug)}
                     >
+                      <span className="pk-opt-logo">
+                        <ProviderLogo slug={option.slug} name={option.name} size={22} />
+                      </span>
                       <span className="pk-opt-name">{option.name}</span>
-                      <span className={`pk-opt-meta ${option.badge ?? ""}`}>{option.meta}</span>
+                      <span className={`pk-opt-meta ${option.featured ? "feat" : ""}`}>
+                        {option.featured ? "★ recommended" : option.meta}
+                      </span>
+                      {option.tagline ? <span className="pk-opt-note">{option.tagline}</span> : null}
                     </button>
                   );
                 })}
@@ -494,16 +506,13 @@ function buildModel(fromSlug: string, toSlug: string) {
   const warn = groups.filter((group) => group.status === "warn").length;
   const bad = groups.filter((group) => group.status === "bad").length;
   const read = fromPlatform.supportedGroups.slice(0, 6).join(", ");
-  const isNativeDest = toPlatform.slug === "sequenzy";
 
   const lines = [
     `<span class="dim">→ connecting to ${fromPlatform.name} API…</span>  <span class="ok">authenticated ✓</span>`,
     `<span class="dim">→ reading source objects…</span>  <span class="ok">${fromPlatform.supportedGroups.length} types ✓</span>`,
     `   <span class="dim">${read}${fromPlatform.supportedGroups.length > 6 ? ", …" : ""}</span>`,
     `<span class="dim">→ normalizing to portable schema</span> <span class="vl">v0.1</span><span class="dim">…</span>  <span class="ok">done ✓</span>`,
-    isNativeDest
-      ? `<span class="dim">→ rendering ${toPlatform.name} objects…</span>  <span class="ok">staged ✓</span>`
-      : `<span class="dim">→ ${toPlatform.name} adapter planned — emitting schema handoff…</span>  <span class="warn">handoff ✓</span>`,
+    `<span class="dim">→ rendering ${toPlatform.name} objects…</span>  <span class="ok">staged ✓</span>`,
     `<span class="dim">→ 0 writes performed</span> <span class="dim">(dry-run)</span>`,
     `<span class="head">migration report · ${fromPlatform.name} → ${toPlatform.name}</span>`,
   ];

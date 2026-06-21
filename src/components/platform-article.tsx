@@ -253,8 +253,8 @@ export function MigrateToArticle({ platform }: { platform: Platform }) {
               <h3>{platform.mode}</h3>
               <p>{platform.mapping}</p>
               <p>
-                mailexodus produces the normalized report and schema handoff today; live write
-                adapters are rolling out, so confirm destination write status before a commit run.
+                mailexodus renders your normalized source data straight into {platform.name}. Dry-run
+                the report first, then commit when the counts look right.
               </p>
             </div>
 

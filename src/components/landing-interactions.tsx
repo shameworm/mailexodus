@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ProviderLogo } from "@/components/provider-logo";
 
 const GITHUB_REPO = "Sequenzy/mailexodus";
 
@@ -279,30 +280,60 @@ export function HeroTerminal() {
   );
 }
 
+const PIPE_SOURCES = [
+  { slug: "klaviyo", name: "Klaviyo" },
+  { slug: "mailchimp", name: "Mailchimp" },
+  { slug: "active-campaign", name: "ActiveCampaign" },
+  { slug: "customer-io", name: "Customer.io" },
+  { slug: "brevo", name: "Brevo" },
+  { slug: "hubspot", name: "HubSpot" },
+  { slug: "mailerlite", name: "MailerLite" },
+  { slug: "drip", name: "Drip" },
+];
+
+const PIPE_DESTS = [
+  { slug: "mailchimp", name: "Mailchimp" },
+  { slug: "sequenzy", name: "Sequenzy" },
+  { slug: "sendgrid", name: "SendGrid" },
+  { slug: "brevo", name: "Brevo" },
+  { slug: "hubspot", name: "HubSpot" },
+  { slug: "omnisend", name: "Omnisend" },
+  { slug: "klaviyo", name: "Klaviyo" },
+  { slug: "mailerlite", name: "MailerLite" },
+];
+
 export function PipelineSignature() {
-  const names = ["klaviyo", "mailchimp", "activecampaign", "customer.io", "brevo", "hubspot"];
-  const [index, setIndex] = useState(0);
+  const [src, setSrc] = useState(0);
+  const [dst, setDst] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion()) {
-      return;
-    }
+    if (reducedMotion()) return;
 
+    let tick = 0;
     const interval = window.setInterval(() => {
-      setIndex((current) => (current + 1) % names.length);
-    }, 2200);
+      tick += 1;
+      if (tick % 2 === 0) {
+        setSrc((current) => (current + 1) % PIPE_SOURCES.length);
+      } else {
+        setDst((current) => (current + 1) % PIPE_DESTS.length);
+      }
+    }, 1500);
 
     return () => window.clearInterval(interval);
-  }, [names.length]);
+  }, []);
+
+  const source = PIPE_SOURCES[src];
+  const dest = PIPE_DESTS[dst];
 
   return (
     <div className="pipeline">
-      <div className="pl-node source">
-        <Graph />
-        <div className="pl-label">
-          your old tool
-          <br />
-          <span className="name">{names[index]}</span>
+      <div className="pl-node">
+        <span className="pl-sub">migrating from</span>
+        <div className="pl-card" key={`s-${src}`}>
+          <span className="pl-tile">
+            <ProviderLogo slug={source.slug} name={source.name} size={34} />
+          </span>
+          <span className="pl-name amber">{source.name}</span>
         </div>
       </div>
 
@@ -319,11 +350,15 @@ export function PipelineSignature() {
       <Stream out />
 
       <div className="pl-node dest">
-        <Graph dest />
-        <div className="pl-label">
-          your new tool
-          <br />
-          <span className="name">rebuilt, intact</span>
+        <span className="pl-sub">into</span>
+        <div className="pl-card" key={`d-${dst}`}>
+          <span className="pl-tile">
+            <ProviderLogo slug={dest.slug} name={dest.name} size={34} />
+          </span>
+          <span className={`pl-name ${dest.slug === "sequenzy" ? "mint" : "mint-dim"}`}>
+            {dest.name}
+            {dest.slug === "sequenzy" ? <span className="pl-star"> ★</span> : null}
+          </span>
         </div>
       </div>
     </div>
@@ -348,21 +383,5 @@ function Stream({ out = false }: { out?: boolean }) {
         />
       ))}
     </div>
-  );
-}
-
-function Graph({ dest = false }: { dest?: boolean }) {
-  return (
-    <svg className={`graph ${dest ? "dest" : ""}`} viewBox="0 0 128 118" aria-hidden="true">
-      <path className="ln" d="M64 22 V40 M64 58 V72 M64 90 L40 104 M64 90 L88 104" />
-      <rect className="nd" x="46" y="8" width="36" height="16" />
-      <rect className="glyph" x="61.5" y="13.5" width="5" height="5" />
-      <rect className="nd" x="48" y="40" width="32" height="16" />
-      <rect className="glyph" x="58" y="46" width="12" height="3" />
-      <rect className="nd" x="46" y="72" width="36" height="16" />
-      <path className="glyph" d="M54 78 h20 l-10 7 z" />
-      <rect className="nd" x="22" y="104" width="30" height="13" />
-      <rect className="nd" x="76" y="104" width="30" height="13" />
-    </svg>
   );
 }
