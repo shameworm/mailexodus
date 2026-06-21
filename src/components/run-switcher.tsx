@@ -8,13 +8,13 @@ type TabId = "cli" | "mcp" | "skill";
 const MCP_CONFIG = `{
   "mcpServers": {
     "mailexodus": {
-      "command": "npx",
-      "args": ["-y", "mailexodus-mcp"]
+      "url": "https://mailexodus.com/api/mcp"
     }
   }
 }`;
 
 const MIGRATE_CMD = "npx mailexodus@latest migrate --from klaviyo --to mailchimp --dry-run";
+const SKILL_INSTALL = "npx skills add Sequenzy/mailexodus";
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
   {
@@ -127,9 +127,9 @@ export function RunSwitcher() {
             <div className="sp-copy">
               <h3>hand it to an agent</h3>
               <p>
-                Ships as a stdio MCP server. Point any agent at <code>mailexodus-mcp</code> to inspect
-                adapters, plan the migration, flag gaps, and stage the exact command — you approve the
-                write.
+                A hosted, remote MCP server — nothing to install. Point any agent at{" "}
+                <code>mailexodus.com/api/mcp</code> to inspect adapters, plan the migration, and stage
+                the exact command — you approve the write.
               </p>
               <div className="sp-tools">
                 {MCP_TOOLS.map((tool) => (
@@ -154,10 +154,8 @@ export function RunSwitcher() {
                 {"\n    "}
                 <span className="s">&quot;mailexodus&quot;</span>: <span className="p">{"{"}</span>
                 {"\n      "}
-                <span className="s">&quot;command&quot;</span>: <span className="k">&quot;npx&quot;</span>,
-                {"\n      "}
-                <span className="s">&quot;args&quot;</span>: [<span className="k">&quot;-y&quot;</span>,{" "}
-                <span className="k">&quot;mailexodus-mcp&quot;</span>]
+                <span className="s">&quot;url&quot;</span>:{" "}
+                <span className="k">&quot;https://mailexodus.com/api/mcp&quot;</span>
                 {"\n    "}
                 <span className="p">{"}"}</span>
                 {"\n  "}
@@ -174,34 +172,41 @@ export function RunSwitcher() {
             <div className="sp-copy">
               <h3>drop in an agent skill</h3>
               <p>
-                A bundled skill teaches any coding agent the safe migration workflow — so it checks
-                coverage and dry-runs before it ever writes. Ships in the npm package as{" "}
-                <code>SKILL.md</code>.
+                An open skill repo. Add it to any agent that speaks skills and it learns the safe
+                migration workflow — check coverage, dry-run, never write blind.
               </p>
-              <div className="sp-tools">
-                <span className="sp-tool">Claude Code</span>
-                <span className="sp-tool">Codex</span>
-                <span className="sp-tool">any MCP agent</span>
-              </div>
+              <ul className="sp-feats">
+                <li>checks what can &amp; can&apos;t migrate first</li>
+                <li>dry-runs before any write</li>
+                <li>flags reputation &amp; analytics as manual</li>
+              </ul>
             </div>
             <div className="sp-term">
               <div className="term-bar">
                 <span className="tb-dot r" />
                 <span className="tb-dot y" />
                 <span className="tb-dot g" />
-                <span className="tb-title">skill workflow</span>
+                <span className="tb-title">install the skill</span>
+                <CopyCommand command={SKILL_INSTALL} />
               </div>
-              <ol className="number-list switch-steps">
-                <li>Identify the source and destination platforms.</li>
-                <li>
-                  Check coverage with <code>info &lt;source&gt;</code> — what can, can&apos;t, and needs
-                  review.
-                </li>
-                <li>
-                  Dry-run with <code>migrate --dry-run</code> before any write.
-                </li>
-                <li>Treat reputation, analytics, and in-flight automations as manual review.</li>
-              </ol>
+              <div className="term-body">
+                <div className="term-line">
+                  <span className="pr">$ </span>
+                  <span className="cmd">npx skills add</span>{" "}
+                  <span className="vl">Sequenzy/mailexodus</span>
+                </div>
+                <div className="term-line">
+                  <span className="dim"># pulls the skill from the repo into your agent</span>
+                </div>
+                <div className="term-line">
+                  <span className="pr">$ </span>
+                  <span className="cmd">npx skills list</span>
+                </div>
+                <div className="term-line">
+                  <span className="ok">  ✓ mailexodus</span>
+                  <span className="dim"> — email platform migrations</span>
+                </div>
+              </div>
             </div>
           </div>
         ) : null}

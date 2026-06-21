@@ -208,7 +208,7 @@ export function MigrateToArticle({ platform }: { platform: Platform }) {
             Pick the platform you&apos;re leaving and run a live dry-run. The report shows what maps
             cleanly into {platform.name}&apos;s model and what needs review — before you commit.
           </p>
-          <MigrationPlanner initialTo={platform.slug} />
+          <MigrationPlanner initialTo={platform.slug} anchor="to" />
         </div>
       </section>
 

@@ -40,11 +40,16 @@ function prefersReducedMotion() {
   );
 }
 
-function resolveSeed(initialFrom: string, initialTo: string) {
+function resolveSeed(initialFrom: string, initialTo: string, anchor: "from" | "to") {
   let from = sources.some((platform) => platform.slug === initialFrom) ? initialFrom : "klaviyo";
   let to = destinations.some((platform) => platform.slug === initialTo) ? initialTo : DEFAULT_TO;
   if (from === to) {
-    from = sources.find((platform) => platform.slug !== to)?.slug ?? "klaviyo";
+    // keep the anchored side (the one the page is about), change the other
+    if (anchor === "to") {
+      from = sources.find((platform) => platform.slug !== to)?.slug ?? "klaviyo";
+    } else {
+      to = from === "mailchimp" ? "klaviyo" : "mailchimp";
+    }
   }
   return { from, to };
 }
@@ -52,11 +57,13 @@ function resolveSeed(initialFrom: string, initialTo: string) {
 export function MigrationPlanner({
   initialFrom = "klaviyo",
   initialTo = DEFAULT_TO,
+  anchor = "from",
 }: {
   initialFrom?: string;
   initialTo?: string;
+  anchor?: "from" | "to";
 }) {
-  const seed = resolveSeed(initialFrom, initialTo);
+  const seed = resolveSeed(initialFrom, initialTo, anchor);
   const [from, setFrom] = useState(seed.from);
   const [to, setTo] = useState(seed.to);
   const [step, setStep] = useState(0);
@@ -231,7 +238,8 @@ export function MigrationPlanner({
                     <span className="ps-of">/{model.counts.total}</span>
                   </span>
                   <span className="ps-cap">
-                    object types move cleanly from <b>{fromPlatform.name}</b>
+                    object types move cleanly from <b>{fromPlatform.name}</b> into{" "}
+                    <b>{toPlatform.name}</b>
                   </span>
                 </div>
                 <div className="po-report">
@@ -520,14 +528,18 @@ const GROUP_DESC: Record<string, string> = {
   automations: "Flows and journeys — triggers, delays, and branches.",
 };
 
-function describeGroup(name: string, status: GroupStatus, fromName: string) {
+type GroupReason = "ok" | "review" | "dest" | "source";
+
+function describeGroup(name: string, reason: GroupReason, fromName: string, toName: string) {
   const base = GROUP_DESC[name] ?? "";
   const note =
-    status === "ok"
-      ? `Moves cleanly from ${fromName}.`
-      : status === "warn"
-        ? `Exposed by ${fromName}, but review it before activating.`
-        : `${fromName}'s API doesn't expose this — rebuild it in the destination.`;
+    reason === "ok"
+      ? `Moves cleanly from ${fromName} into ${toName}.`
+      : reason === "review"
+        ? `${fromName} exposes this, but review it before activating.`
+        : reason === "dest"
+          ? `${toName} has no native ${name} — mailexodus remaps it, so review the result.`
+          : `${fromName}'s API doesn't expose this — it can't be migrated.`;
   return `${base} ${note}`.trim();
 }
 
@@ -539,13 +551,28 @@ function buildModel(fromSlug: string, toSlug: string) {
     coverage.needsReview.filter((item) => (canonicalGroups as readonly string[]).includes(item)),
   );
   const supported = new Set(fromPlatform.supportedGroups);
+  const destSupported = new Set(toPlatform.supportedGroups);
 
   const groups = canonicalGroups.map((name) => {
-    let status: GroupStatus = "bad";
-    if (supported.has(name)) {
-      status = reviewSet.has(name) ? "warn" : "ok";
+    const sourceHas = supported.has(name);
+    const destHas = destSupported.has(name);
+    let status: GroupStatus;
+    let reason: GroupReason;
+    if (!sourceHas) {
+      status = "bad";
+      reason = "source";
+    } else if (!destHas) {
+      // source exposes it, but the destination has no native equivalent
+      status = "warn";
+      reason = "dest";
+    } else if (reviewSet.has(name)) {
+      status = "warn";
+      reason = "review";
+    } else {
+      status = "ok";
+      reason = "ok";
     }
-    return { name, status, tip: describeGroup(name, status, fromPlatform.name) };
+    return { name, status, tip: describeGroup(name, reason, fromPlatform.name, toPlatform.name) };
   });
 
   const ok = groups.filter((group) => group.status === "ok").length;
