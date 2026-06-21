@@ -72,30 +72,26 @@ export function MigrationPlanner({
   const lines = model.lines;
   const reportVisible = step >= lines.length;
 
-  const fromOptions = useMemo<PickerOption[]>(
-    () =>
-      sources
-        .filter((platform) => platform.slug !== to)
-        .slice()
-        .sort(byCategory)
-        .map((platform) => ({
-          slug: platform.slug,
-          name: platform.name,
-          meta: platform.category,
-          group: platform.category,
-        })),
-    [to],
-  );
+  const fromOptions = useMemo<PickerOption[]>(() => {
+    const list = sources
+      .filter((platform) => platform.slug !== to)
+      .slice()
+      .sort(byCategory)
+      .map((platform) => ({
+        slug: platform.slug,
+        name: platform.name,
+        meta: platform.category,
+        group: platform.category,
+      }));
+    // Sequenzy pinned first (plain, not featured) — but never alongside to=sequenzy.
+    const seq = getPlatform("sequenzy");
+    if (to !== "sequenzy" && seq) {
+      list.unshift({ slug: "sequenzy", name: "Sequenzy", meta: seq.category, group: seq.category });
+    }
+    return list;
+  }, [to]);
 
   const toOptions = useMemo<PickerOption[]>(() => {
-    const featured: PickerOption = {
-      slug: "sequenzy",
-      name: "Sequenzy",
-      meta: "AI-native",
-      group: "recommended",
-      featured: true,
-      tagline: SEQUENZY_TAGLINE,
-    };
     const rest = destinations
       .filter((platform) => platform.slug !== "sequenzy" && platform.slug !== from)
       .slice()
@@ -106,6 +102,16 @@ export function MigrationPlanner({
         meta: platform.category,
         group: platform.category,
       }));
+    // can't migrate Sequenzy -> Sequenzy
+    if (from === "sequenzy") return rest;
+    const featured: PickerOption = {
+      slug: "sequenzy",
+      name: "Sequenzy",
+      meta: "AI-native",
+      group: "recommended",
+      featured: true,
+      tagline: SEQUENZY_TAGLINE,
+    };
     return [featured, ...rest];
   }, [from]);
 
@@ -133,7 +139,7 @@ export function MigrationPlanner({
 
   function changeFrom(next: string) {
     setFrom(next);
-    if (next === to) setTo("sequenzy");
+    if (next === to) setTo(next === "mailchimp" ? "klaviyo" : "mailchimp");
   }
 
   function swap() {
@@ -235,9 +241,22 @@ export function MigrationPlanner({
                 </div>
                 <div className="po-tags">
                   {model.groups.map((group) => (
-                    <span className="po-tag" key={group.name}>
-                      <span className={`d ${group.status}`} />
-                      {group.name}
+                    <span className={`po-tag ${group.status}`} key={group.name} tabIndex={0}>
+                      <span className="tg-mark" aria-hidden="true">
+                        {group.status === "ok" ? "✓" : group.status === "warn" ? "?" : "×"}
+                      </span>
+                      <span className="tg-label">{group.name}</span>
+                      <span className="tip" role="tooltip">
+                        <span className={`tip-badge ${group.status}`}>
+                          {group.status === "ok"
+                            ? "moves cleanly"
+                            : group.status === "warn"
+                              ? "needs review"
+                              : "stays behind"}
+                        </span>
+                        <span className="tip-name">{group.name}</span>
+                        <span className="tip-body">{group.tip}</span>
+                      </span>
                     </span>
                   ))}
                 </div>
@@ -289,9 +308,13 @@ export function MigrationPlanner({
                 ? "report ready · nothing written · review, then --commit"
                 : "running…"}
             </span>
-            <Link href={`/migrate-from/${fromPlatform.slug}`}>
-              open the {fromPlatform.name} migration guide →
-            </Link>
+            {fromPlatform.slug === "sequenzy" ? (
+              <Link href="/migrations">browse migration guides →</Link>
+            ) : (
+              <Link href={`/migrate-from/${fromPlatform.slug}`}>
+                open the {fromPlatform.name} migration guide →
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -485,6 +508,29 @@ function Bar({
   );
 }
 
+const GROUP_DESC: Record<string, string> = {
+  subscribers: "Contacts and profiles — email, consent state, and timestamps.",
+  lists: "Audiences and list membership.",
+  tags: "Labels applied to contacts.",
+  segments: "Dynamic rules, rewritten for the destination's model.",
+  "custom fields": "Custom attributes and merge fields.",
+  suppressions: "Unsubscribes, bounces, and complaints.",
+  campaigns: "One-off broadcasts and their HTML.",
+  templates: "Reusable email designs.",
+  automations: "Flows and journeys — triggers, delays, and branches.",
+};
+
+function describeGroup(name: string, status: GroupStatus, fromName: string) {
+  const base = GROUP_DESC[name] ?? "";
+  const note =
+    status === "ok"
+      ? `Moves cleanly from ${fromName}.`
+      : status === "warn"
+        ? `Exposed by ${fromName}, but review it before activating.`
+        : `${fromName}'s API doesn't expose this — rebuild it in the destination.`;
+  return `${base} ${note}`.trim();
+}
+
 function buildModel(fromSlug: string, toSlug: string) {
   const fromPlatform = getPlatform(fromSlug) ?? sources[0];
   const toPlatform = getPlatform(toSlug) ?? destinations[0];
@@ -499,7 +545,7 @@ function buildModel(fromSlug: string, toSlug: string) {
     if (supported.has(name)) {
       status = reviewSet.has(name) ? "warn" : "ok";
     }
-    return { name, status };
+    return { name, status, tip: describeGroup(name, status, fromPlatform.name) };
   });
 
   const ok = groups.filter((group) => group.status === "ok").length;

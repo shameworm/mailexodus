@@ -8,6 +8,7 @@ import {
   StatNumber,
 } from "@/components/landing-interactions";
 import { MigrationPlanner } from "@/components/migration-planner";
+import { RunSwitcher } from "@/components/run-switcher";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
 import { featuredFromSlugs, getPlatform, platforms } from "@/lib/migrations";
 import { canonicalGroups } from "@/lib/provider-coverage";
@@ -332,26 +333,15 @@ export default function Home() {
         <section className="block" id="run">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow">// two ways to run it</span>
-              <h2>a command, or an agent.</h2>
+              <span className="eyebrow">// three ways to run it</span>
+              <h2>a command, an agent, or a skill.</h2>
+              <p className="body-lg">
+                Same engine, three front doors. Run it yourself from the terminal, hand it to an
+                agent over MCP, or drop the bundled skill into your coding agent.
+              </p>
             </Reveal>
-            <Reveal className="ways" delay={80}>
-              <div className="way">
-                <span className="wt">cli</span>
-                <h3>run it yourself</h3>
-                <p>
-                  One command from your terminal. Scriptable, CI-friendly, no dashboard. Dry-run
-                  first, then commit when the report looks right.
-                </p>
-              </div>
-              <div className="way">
-                <span className="wt">mcp</span>
-                <h3>hand it to an agent</h3>
-                <p>
-                  Ships as an MCP server. Point an agent at it to inspect adapters, plan the
-                  migration, flag gaps, and prepare the command you approve.
-                </p>
-              </div>
+            <Reveal delay={60}>
+              <RunSwitcher />
             </Reveal>
           </div>
         </section>
