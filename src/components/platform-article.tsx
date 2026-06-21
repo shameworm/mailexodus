@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { CopyCommand } from "@/components/landing-interactions";
 import { MigrationPlanner } from "@/components/migration-planner";
+import { MigrationPlaybook } from "@/components/playbook-view";
 import type { Platform } from "@/lib/migrations";
+import { buildPlaybook } from "@/lib/mcp-tools";
 import { getCoverageMatrix } from "@/lib/provider-coverage";
 
 export function MigrateFromArticle({ platform }: { platform: Platform }) {
   const coverage = getCoverageMatrix(platform);
-  const dryRun = `npx mailexodus@latest migrate --from ${platform.slug} --dry-run`;
+  const playbook = buildPlaybook({ from: platform.slug, to: "sequenzy" });
+  const dryRun = `npx mailexodus@latest guide --from ${platform.slug} --to sequenzy`;
   const info = `npx mailexodus@latest info ${platform.slug}`;
 
   return (
@@ -58,7 +61,8 @@ export function MigrateFromArticle({ platform }: { platform: Platform }) {
             <a href="#why">why teams leave</a>
             <a href="#moves">what moves</a>
             <a href="#adapter">adapter notes</a>
-            <a href="#run">migrate it</a>
+            <a href="#playbook">the playbook</a>
+            <a href="#run">run it</a>
           </aside>
 
           <article className="article-copy">
@@ -125,14 +129,24 @@ export function MigrateFromArticle({ platform }: { platform: Platform }) {
               <p>{platform.limitations}</p>
             </div>
 
-            <span className="eyebrow mint" id="run">
-              {"// migrate it"}
+            <span className="eyebrow mint" id="playbook">
+              {"// the playbook"}
             </span>
-            <h2>promote the script, not a services engagement.</h2>
+            <h2>how an agent migrates {platform.name} → Sequenzy.</h2>
             <p>
-              Confirm credentials, run the dry run, and compare counts before anything is written.
-              When the report looks right, wire destination credentials and run the commit path from
-              a controlled machine. <b>{platform.connect}</b>
+              This is exactly what mailexodus hands your agent: authenticate, then for each object
+              type — read it from {platform.name}, map it to the portable schema, write it to the
+              destination. mailexodus never writes; your agent does, with this report in hand.
+            </p>
+            <MigrationPlaybook playbook={playbook} />
+
+            <span className="eyebrow mint" id="run">
+              {"// run it"}
+            </span>
+            <h2>guide your agent, or follow it yourself.</h2>
+            <p>
+              Pull the full playbook from the CLI or the MCP server, then work the steps. Start by
+              confirming credentials: <b>{platform.connect}</b>
             </p>
             <div className="ways">
               <div className="way">
@@ -141,8 +155,8 @@ export function MigrateFromArticle({ platform }: { platform: Platform }) {
                 <p>{info}</p>
               </div>
               <div className="way">
-                <span className="wt">dry-run</span>
-                <h3>safe report</h3>
+                <span className="wt">guide</span>
+                <h3>agent playbook</h3>
                 <p>{dryRun}</p>
               </div>
             </div>

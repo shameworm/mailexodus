@@ -175,7 +175,7 @@ export function buildPlaybook(input: Route) {
         step: index + 1,
         group,
         action: reviewSet.has(group) ? "review" : "migrate",
-        read: `Read ${group} from the ${from.name} API (${from.docs}). Source exposes: ${from.retrievable}.`,
+        read: `Read ${group} from ${from.name}. Source resources: ${from.retrievable}. Docs: ${from.docs}.`,
         map: `${rule.map} → ${rule.shape}.`,
         write: toSequenzy
           ? rule.sequenzyWrite
