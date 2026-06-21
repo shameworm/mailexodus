@@ -1,6 +1,6 @@
 {
   "name": "mailexodus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open source CLI and MCP server for migrating email platforms through a portable automation schema.",
   "type": "module",
   "license": "MIT",

@@ -1,13 +1,15 @@
 <svg width="720" height="180" viewBox="0 0 720 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
   <title id="title">mailexodus logo</title>
-  <desc id="desc">A migration path mark with the mailexodus wordmark.</desc>
-  <rect width="720" height="180" fill="#0a181b"/>
-  <g transform="translate(48 46)">
-    <rect x="1" y="1" width="86" height="86" fill="#071316" stroke="#f1ece2" stroke-opacity=".18" stroke-width="2"/>
-    <path d="M22 28h30c10 0 18 8 18 18s-8 18-18 18H22" stroke="#f3a83f" stroke-width="8" stroke-linecap="square"/>
-    <path d="M36 46h40" stroke="#63d8b2" stroke-width="8" stroke-linecap="square"/>
-    <path d="M64 30l18 16-18 16" stroke="#63d8b2" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
+  <desc id="desc">A folded mail mark moving through an amber and mint migration frame with the mailexodus wordmark.</desc>
+  <rect width="720" height="180" fill="#071316"/>
+  <g transform="translate(48 42) scale(3)">
+    <rect width="32" height="32" rx="7" fill="#071316"/>
+    <path d="M5.5 10.4C5.5 7.7 7.7 5.5 10.4 5.5H21.2L17.8 8.9H10.7C9.5 8.9 8.9 9.5 8.9 10.7V21.3C8.9 22.5 9.5 23.1 10.7 23.1H16.5L13.1 26.5H10.4C7.7 26.5 5.5 24.3 5.5 21.6V10.4Z" fill="#f3a83f"/>
+    <path d="M22.1 5.5H23.6C26.3 5.5 28.5 7.7 28.5 10.4V21.6C28.5 24.3 26.3 26.5 23.6 26.5H20.9L17.5 23.1H23.3C24.5 23.1 25.1 22.5 25.1 21.3V10.7C25.1 9.5 24.5 8.9 23.3 8.9H18.7L22.1 5.5Z" fill="#63d8b2"/>
+    <path d="M16.1 15.3H22.8V12.2L28.6 17L22.8 21.8V18.7H16.1Z" fill="#63d8b2"/>
+    <rect x="10.4" y="12.2" width="13.1" height="9.5" rx="1.2" fill="#f1ece2"/>
+    <path d="M10.8 13.7L17.1 18.7C17.7 19.2 18.3 19.2 18.9 18.7L23.1 15.4" stroke="#071316" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="round"/>
   </g>
-  <text x="168" y="105" fill="#f1ece2" font-family="JetBrains Mono, ui-monospace, monospace" font-size="46" font-weight="700">mailexodus</text>
-  <text x="170" y="136" fill="#9bb0ac" font-family="JetBrains Mono, ui-monospace, monospace" font-size="16">leave the platform · take the flows</text>
+  <text x="168" y="108" fill="#f1ece2" font-family="Bricolage Grotesque, Inter, ui-sans-serif, system-ui, sans-serif" font-size="56" font-weight="800">mailexodus</text>
+  <text x="171" y="138" fill="#9bb0ac" font-family="JetBrains Mono, ui-monospace, monospace" font-size="16">portable email migrations</text>
 </svg>

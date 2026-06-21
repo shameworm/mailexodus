@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {
-  dryRunMigration,
+  buildPlaybook,
   getCoverageOverview,
   getProviderInfo,
   listAdapters,
@@ -10,8 +10,6 @@ import {
 } from "./index.js";
 
 type Options = RouteInput & {
-  dryRun?: boolean;
-  commit?: boolean;
   [key: string]: string | boolean | undefined;
 };
 
@@ -31,20 +29,12 @@ try {
     printJson(portableSchema);
   } else if (command === "plan") {
     printJson(planMigration(requiredRoute(options)));
-  } else if (command === "migrate") {
-    const result = dryRunMigration(requiredRoute(options));
-
-    if (options.commit) {
-      printJson({
-        ...result,
-        ok: false,
-        mode: "commit-preview",
-        note:
-          "This preview package does not write to provider APIs yet. Remove this guard when real adapter credentials are wired.",
-      });
-    } else {
-      printJson(result);
-    }
+  } else if (command === "guide" || command === "migrate") {
+    const route = requiredRoute(options);
+    printJson({
+      ...buildPlaybook(route.from, route.to),
+      note: "mailexodus guides the migration; your agent performs the API calls. This CLI never writes provider data.",
+    });
   } else {
     printHelp();
     process.exit(command === "help" || command === "--help" || command === "-h" ? 0 : 1);
@@ -98,17 +88,21 @@ function printJson(value: unknown) {
 }
 
 function printHelp() {
-  console.log(`mailexodus
+  console.log(`mailexodus — a migration guide for AI agents
+
+mailexodus tells your agent what to call and how to map it; the agent
+performs the API reads/writes. It never writes provider data itself.
 
 Usage:
-  mailexodus adapters
-  mailexodus coverage
-  mailexodus info klaviyo
-  mailexodus schema
-  mailexodus plan --from klaviyo --to sequenzy
-  mailexodus migrate --from klaviyo --to sequenzy --dry-run
+  mailexodus adapters                                  list providers + read/write support
+  mailexodus coverage                                  coverage matrix for every provider
+  mailexodus info klaviyo                              what can/can't migrate for a provider
+  mailexodus schema                                    the portable canonical schema
+  mailexodus plan --from klaviyo --to sequenzy         high-level migration stages
+  mailexodus guide --from klaviyo --to sequenzy        full step-by-step agent playbook
+  mailexodus migrate --from klaviyo --to sequenzy      alias for guide
 
 MCP:
-  mailexodus-mcp
+  mailexodus-mcp                                       same tools over MCP (stdio)
 `);
 }

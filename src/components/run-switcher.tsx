@@ -13,7 +13,7 @@ const MCP_CONFIG = `{
   }
 }`;
 
-const MIGRATE_CMD = "npx mailexodus@latest migrate --from klaviyo --to mailchimp --dry-run";
+const MIGRATE_CMD = "npx mailexodus@latest guide --from klaviyo --to mailchimp";
 const SKILL_INSTALL = "npx skills add Sequenzy/mailexodus";
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
@@ -47,11 +47,11 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
 ];
 
 const MCP_TOOLS = [
+  "migration_playbook",
   "list_adapters",
   "provider_info",
   "coverage_overview",
   "plan_migration",
-  "dry_run_migration",
   "show_schema",
 ];
 
@@ -82,13 +82,13 @@ export function RunSwitcher() {
             <div className="sp-copy">
               <h3>run it yourself</h3>
               <p>
-                One command from your terminal. Scriptable, CI-friendly, no dashboard. Dry-run first,
-                then commit when the report looks right.
+                One command returns the full migration playbook — auth, per-object read → map →
+                write, and what can&apos;t move. Your agent runs the calls; the CLI never writes.
               </p>
               <ul className="sp-feats">
                 <li>zero install — runs with npx</li>
                 <li>scriptable &amp; CI-friendly</li>
-                <li>local dry-run, nothing written</li>
+                <li>guides the agent, never writes blind</li>
               </ul>
             </div>
             <div className="sp-term">
@@ -108,14 +108,12 @@ export function RunSwitcher() {
                   <span className="vl">klaviyo</span>
                 </div>
                 <div className="term-line">
-                  <span className="pr">$ </span>npx mailexodus@latest <span className="cmd">migrate</span>{" "}
+                  <span className="pr">$ </span>npx mailexodus@latest <span className="cmd">guide</span>{" "}
                   <span className="fl">--from</span> <span className="vl">klaviyo</span>{" "}
-                  <span className="fl">--to</span> <span className="vl">mailchimp</span>{" "}
-                  <span className="fl">--dry-run</span>
+                  <span className="fl">--to</span> <span className="vl">mailchimp</span>
                 </div>
                 <div className="term-line">
-                  <span className="dim"># review the report, then re-run with </span>
-                  <span className="vl">--commit</span>
+                  <span className="dim"># → step-by-step playbook; your agent runs the calls</span>
                 </div>
               </div>
             </div>
@@ -128,8 +126,8 @@ export function RunSwitcher() {
               <h3>hand it to an agent</h3>
               <p>
                 A hosted, remote MCP server — nothing to install. Point any agent at{" "}
-                <code>mailexodus.com/api/mcp</code> to inspect adapters, plan the migration, and stage
-                the exact command — you approve the write.
+                <code>mailexodus.com/api/mcp</code>; <code>migration_playbook</code> returns the
+                read → map → write steps and the agent performs the calls.
               </p>
               <div className="sp-tools">
                 {MCP_TOOLS.map((tool) => (

@@ -1,46 +1,52 @@
 ---
 name: mailexodus
-description: Plan and dry-run migrations between email platforms with the mailexodus CLI or MCP server. Use when a user wants to move contacts, segments, templates, campaigns, flows, or lifecycle automations between tools such as Klaviyo, Customer.io, Mailchimp, ActiveCampaign, Brevo, MailerLite, HubSpot, Loops, SendGrid, or another email platform.
+description: Guides an AI agent through migrating email-platform data into a new tool. Use when a user wants to move contacts, lists, segments, tags, custom fields, suppressions, templates, campaigns, or automations between platforms such as Klaviyo, Mailchimp, Customer.io, ActiveCampaign, Brevo, MailerLite, HubSpot, SendGrid, Sequenzy, or others. mailexodus tells you what to call and how to map it; you perform the API reads and writes.
 ---
 
 # mailexodus
 
-Use this skill when helping with email platform migrations.
+mailexodus is a **migration guide for agents — not a migrator.** It tells you exactly
+what to call and how to map it; **you (the agent) perform the API reads and writes
+yourself.** It never moves data on its own.
 
 ## Workflow
 
-1. Identify the source and destination platform slugs.
-2. Run `mailexodus adapters` to confirm adapter support.
-3. Run `mailexodus info <source>` to inspect exactly what can migrate, what needs review, and what cannot migrate for that provider.
-4. Run `mailexodus plan --from <source> --to <destination>` and summarize the migration stages.
-5. Run `mailexodus migrate --from <source> --to <destination> --dry-run` before any write action.
-6. Treat sender reputation, authentication, warmup, historical analytics, mid-flight automation state, billing state, and provider-native design blocks as manual review items.
+1. Resolve the source + destination slugs: `mailexodus adapters`.
+2. Get the playbook: `mailexodus guide --from <source> --to <destination>`
+   (or the `migration_playbook` MCP tool). It returns:
+   - `authenticate` — how to obtain source + destination credentials.
+   - `steps[]` — for each object type: `read` (which source API to call),
+     `map` (canonical shape + mapping rule), `write` (which destination call to make —
+     e.g. Sequenzy `add_subscriber`, `create_list`, `create_segment`, `create_tag`,
+     `create_template`, `create_campaign`, `create_sequence`).
+   - `needsReview` — exposed, but verify before activating.
+   - `cannotMigrate` — do NOT promise these (sender reputation, historical analytics,
+     in-flight contacts, A/B history, provider-only assets, unsupported objects).
+   - `guardrails` — warmup, suppressions, keep the source live, verify counts.
+3. Execute each step yourself, in order, using the source + destination APIs (for a
+   Sequenzy destination you may use the Sequenzy MCP tools).
+4. Verify counts per object type against the source. Honor suppressions before any send.
 
 ## Commands
 
 ```bash
 npx mailexodus@latest adapters
-npx mailexodus@latest coverage
 npx mailexodus@latest info klaviyo
-npx mailexodus@latest plan --from klaviyo --to sequenzy
-npx mailexodus@latest migrate --from klaviyo --to sequenzy --dry-run
+npx mailexodus@latest guide --from klaviyo --to sequenzy
+npx mailexodus@latest schema
 ```
-
-Use `coverage` when you need the full provider matrix. Use `info <provider>` before answering whether a specific source can move subscribers, lists, tags, segments, custom fields, suppressions, campaigns, templates, or automations.
 
 ## MCP
 
-Use `mailexodus-mcp` as a stdio MCP server when an agent should inspect adapters or produce migration reports.
+Tools: `list_adapters`, `provider_info`, `coverage_overview`, `plan_migration`,
+`migration_playbook`, `dry_run_migration`, `show_schema`.
 
-Available tools:
+- Local (stdio): `mailexodus-mcp`
+- Remote (hosted): `https://mailexodus.com/api/mcp`
 
-- `list_adapters`
-- `provider_info`
-- `coverage_overview`
-- `plan_migration`
-- `dry_run_migration`
-- `show_schema`
+## Rules
 
-## Destination Adapters
-
-Call out destination support exactly. The preview package has a first write adapter, while other destinations can still use the portable schema and dry-run report until production write support is implemented.
+- Stay read-only on the source. Confirm with the user before any destination write.
+- Never email a suppressed address; apply suppression state first.
+- Treat `cannotMigrate` items as out of scope — say so plainly rather than faking them.
+- Migrate as drafts/disabled; let the user review and activate.

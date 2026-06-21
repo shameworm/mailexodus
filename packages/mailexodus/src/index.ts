@@ -116,6 +116,7 @@ export function dryRunMigration(input: RouteInput) {
   };
 }
 
+export { buildPlaybook } from "./playbook.js";
 export { createEmptyManifest, portableSchema, schemaVersion };
 
 function assertSupported(slug: string | undefined, role: string): PlatformSlug {

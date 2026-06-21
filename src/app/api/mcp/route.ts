@@ -1,4 +1,5 @@
 import {
+  buildPlaybook,
   coverageOverview,
   dryRunMigration,
   listAdapters,
@@ -52,7 +53,13 @@ const TOOLS = [
   },
   {
     name: "plan_migration",
-    description: "Create a migration plan between two supported platforms.",
+    description: "Create a high-level migration plan (stages) between two supported platforms.",
+    inputSchema: routeSchema,
+  },
+  {
+    name: "migration_playbook",
+    description:
+      "Step-by-step agent playbook: how to authenticate, and for each object type how to read it from the source, map it to the canonical shape, and write it to the destination — plus what can't migrate and guardrails. mailexodus guides; the agent performs the calls.",
     inputSchema: routeSchema,
   },
   {
@@ -96,6 +103,8 @@ function callTool(name: string | undefined, args: Record<string, unknown>) {
       return coverageOverview();
     case "plan_migration":
       return planMigration({ from: str(args.from), to: str(args.to) });
+    case "migration_playbook":
+      return buildPlaybook({ from: str(args.from), to: str(args.to) });
     case "dry_run_migration":
       return dryRunMigration({ from: str(args.from), to: str(args.to) });
     case "show_schema":

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {
+  buildPlaybook,
   dryRunMigration,
   getCoverageOverview,
   getProviderInfo,
@@ -88,7 +89,13 @@ function handleMessage(message: JsonRpcMessage) {
           },
           {
             name: "plan_migration",
-            description: "Create a migration plan between two supported platforms.",
+            description: "Create a high-level migration plan (stages) between two supported platforms.",
+            inputSchema: routeSchema(),
+          },
+          {
+            name: "migration_playbook",
+            description:
+              "Step-by-step agent playbook: how to authenticate, and for each object type how to read it from the source, map it to the canonical shape, and write it to the destination — plus what can't migrate and guardrails. mailexodus guides; the agent performs the calls.",
             inputSchema: routeSchema(),
           },
           {
@@ -141,6 +148,8 @@ function callTool(id: string | number, params: NonNullable<JsonRpcMessage["param
     result = getCoverageOverview();
   } else if (params.name === "plan_migration") {
     result = planMigration(args);
+  } else if (params.name === "migration_playbook") {
+    result = buildPlaybook(args.from, args.to);
   } else if (params.name === "dry_run_migration") {
     result = dryRunMigration(args);
   } else if (params.name === "show_schema") {

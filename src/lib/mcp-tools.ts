@@ -1,4 +1,9 @@
-import { getCoverageMatrix, getProviderCoverage, providerCoverage } from "@/lib/provider-coverage";
+import {
+  canonicalGroups,
+  getCoverageMatrix,
+  getProviderCoverage,
+  providerCoverage,
+} from "@/lib/provider-coverage";
 
 export const SCHEMA_VERSION = "0.1.0";
 
@@ -85,5 +90,116 @@ export function dryRunMigration(input: Route) {
       skipped: coverage.cannotMigrate,
       manualReview: plan.manualReview,
     },
+  };
+}
+
+// How each canonical object maps into Sequenzy + which destination calls to make.
+const CANONICAL: Record<string, { shape: string; map: string; sequenzyWrite: string }> = {
+  subscribers: {
+    shape: "MigrationCanonicalSubscriber",
+    map: "Provider record ID → externalId, normalize email, split names, map active/unsubscribed/bounced status, provider fields → customAttributes, attach listExternalIds + tags.",
+    sequenzyWrite:
+      "Upsert with add_subscriber (email, status, customAttributes), then add_subscribers_to_list for memberships. Use search_subscribers to dedupe.",
+  },
+  lists: {
+    shape: "MigrationCanonicalList",
+    map: "Provider list ID (or stable address) → externalId, preserve name + description, record memberships by list ID.",
+    sequenzyWrite: "create_list per list, then add_subscribers_to_list to attach members.",
+  },
+  tags: {
+    shape: "MigrationCanonicalTag",
+    map: "Dedupe by normalized tag name; preserve casing in the display name.",
+    sequenzyWrite: "create_tag per unique tag, then apply on add_subscriber / update_subscriber.",
+  },
+  segments: {
+    shape: "MigrationCanonicalSegment",
+    map: "Preserve name, externalId, and the provider query/filter in sourceQuery or metadata.",
+    sequenzyWrite:
+      "create_segment with translated rules; if a query can't be translated, store sourceQuery and rebuild by hand (flag for review).",
+  },
+  "custom fields": {
+    shape: "customAttributes on the subscriber",
+    map: "Keep scalar string/number/boolean/null; flatten nested when clear, else JSON-stringify into a namespaced attribute.",
+    sequenzyWrite: "Write as customAttributes on each subscriber — there is no separate field resource.",
+  },
+  suppressions: {
+    shape: "MigrationCanonicalSuppression",
+    map: "unsubscribe→unsubscribe, group unsubscribe→group_unsubscribe, hard bounce→bounce, complaint→spam_report, block→block, invalid→invalid, unknown→other.",
+    sequenzyWrite:
+      "Apply BEFORE any send: set unsubscribed/bounced status via update_subscriber (or remove_subscriber). Never email a suppressed address.",
+  },
+  campaigns: {
+    shape: 'MigrationCanonicalContentItem (type: "campaign")',
+    map: "Preserve subject, preview text, HTML when available, timestamps, parent/list metadata.",
+    sequenzyWrite: "Recreate as drafts: create_template for the body, then create_campaign. Do not auto-send.",
+  },
+  templates: {
+    shape: 'MigrationCanonicalContentItem (type: "template")',
+    map: "Preserve name, subject, HTML/text body, editor metadata.",
+    sequenzyWrite: "create_template per template.",
+  },
+  automations: {
+    shape: 'MigrationCanonicalContentItem (type: "automation_email")',
+    map: "Preserve parent workflow id/name; step timing + conditions → metadata. Inventory-only when the provider exposes summaries.",
+    sequenzyWrite:
+      "create_sequence then add steps with insert_sequence_step mirroring timing. Leave disabled; review branch logic first.",
+  },
+};
+
+const GUARDRAILS = [
+  "Sender reputation is earned at the destination — set up SPF/DKIM/DMARC and a warmup ramp; it does not transfer.",
+  "Keep the source platform active until authentication, warmup, and in-flight automations have finished.",
+  "Honor suppressions before the first send.",
+  "After writing, verify counts per object type against the source before switching live sends.",
+];
+
+export function buildPlaybook(input: Route) {
+  const from = requireProvider(input.from, "source");
+  const to = requireProvider(input.to, "destination");
+  if (from.slug === to.slug) {
+    throw new Error("Source and destination must be different platforms.");
+  }
+
+  const coverage = getCoverageMatrix(from);
+  const reviewSet = new Set(
+    coverage.needsReview.filter((item) => (canonicalGroups as readonly string[]).includes(item)),
+  );
+  const supported = new Set(from.supportedGroups);
+  const toSequenzy = to.slug === "sequenzy";
+
+  const steps = canonicalGroups
+    .filter((group) => supported.has(group))
+    .map((group, index) => {
+      const rule = CANONICAL[group];
+      return {
+        step: index + 1,
+        group,
+        action: reviewSet.has(group) ? "review" : "migrate",
+        read: `Read ${group} from the ${from.name} API (${from.docs}). Source exposes: ${from.retrievable}.`,
+        map: `${rule.map} → ${rule.shape}.`,
+        write: toSequenzy
+          ? rule.sequenzyWrite
+          : `Create the equivalent ${group} in ${to.name} via its API, using the same canonical mapping.`,
+      };
+    });
+
+  return {
+    from: { slug: from.slug, name: from.name, mode: from.mode },
+    to: { slug: to.slug, name: to.name },
+    summary: `Guide for migrating ${from.name} → ${to.name}. mailexodus tells you what to call and how to map it; you (the agent) perform the API calls. ${steps.length} object types are portable.`,
+    authenticate: {
+      source: from.connect,
+      destination: toSequenzy
+        ? "Use Sequenzy API credentials (or the Sequenzy MCP tools) for the destination workspace."
+        : to.connect,
+    },
+    steps,
+    needsReview: [
+      ...steps.filter((step) => step.action === "review").map((step) => step.group),
+      ...(from.limitations ? [from.limitations] : []),
+    ],
+    cannotMigrate: coverage.cannotMigrate,
+    guardrails: GUARDRAILS,
+    canonicalSchema: "Call show_schema for the portable shapes (profile, segment, template, flow).",
   };
 }
