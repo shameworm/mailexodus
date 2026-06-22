@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {
   buildPlaybook,
+  buildRouteReference,
   dryRunMigration,
   getCoverageOverview,
   getProviderInfo,
@@ -95,7 +96,13 @@ function handleMessage(message: JsonRpcMessage) {
           {
             name: "migration_playbook",
             description:
-              "Step-by-step agent playbook: how to authenticate, and for each object type how to read it from the source, map it to the canonical shape, and write it to the destination — plus what can't migrate and guardrails. mailexodus guides; the agent performs the calls.",
+              "Step-by-step agent playbook with endpoint-level route reference: how to authenticate, what to read from the source, how to map each object type, which destination endpoints can write it, and which objects are blocked or manual. mailexodus guides; the agent performs the calls.",
+            inputSchema: routeSchema(),
+          },
+          {
+            name: "route_reference",
+            description:
+              "Endpoint-level reference for a source-to-destination route, including API paths, scopes, docs, mappings, review items, and blocked objects.",
             inputSchema: routeSchema(),
           },
           {
@@ -150,6 +157,10 @@ function callTool(id: string | number, params: NonNullable<JsonRpcMessage["param
     result = planMigration(args);
   } else if (params.name === "migration_playbook") {
     result = buildPlaybook(args.from, args.to);
+  } else if (params.name === "route_reference") {
+    const from = getProviderInfo(String(args.from || ""));
+    const to = getProviderInfo(String(args.to || ""));
+    result = buildRouteReference(from, to);
   } else if (params.name === "dry_run_migration") {
     result = dryRunMigration(args);
   } else if (params.name === "show_schema") {

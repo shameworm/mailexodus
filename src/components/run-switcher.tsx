@@ -51,6 +51,7 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
 
 const MCP_TOOLS = [
   "migration_playbook",
+  "route_reference",
   "list_adapters",
   "provider_info",
   "coverage_overview",
@@ -85,7 +86,7 @@ export function RunSwitcher() {
             <div className="sp-copy">
               <h3>inspect it yourself</h3>
               <p>
-                One command returns the full migration playbook — auth, per-object read → map →
+                One command returns the full migration playbook — auth, endpoint-level read → map →
                 write, destination import limits, and what can&apos;t move. Your agent runs the
                 calls; the CLI never writes.
               </p>
@@ -116,6 +117,11 @@ export function RunSwitcher() {
                   <span className="vl">klaviyo</span>
                 </div>
                 <div className="term-line">
+                  <span className="pr">$ </span>npx mailexodus@latest <span className="cmd">reference</span>{" "}
+                  <span className="fl">--from</span> <span className="vl">klaviyo</span>{" "}
+                  <span className="fl">--to</span> <span className="vl">mailchimp</span>
+                </div>
+                <div className="term-line">
                   <span className="pr">$ </span>npx mailexodus@latest <span className="cmd">guide</span>{" "}
                   <span className="fl">--from</span> <span className="vl">klaviyo</span>{" "}
                   <span className="fl">--to</span> <span className="vl">mailchimp</span>
@@ -135,8 +141,8 @@ export function RunSwitcher() {
               <p>
                 A hosted, remote MCP server — nothing to install. Point any agent at{" "}
                 <code>mailexodus.com/api/mcp</code>; <code>migration_playbook</code> returns the
-                source export check, destination import check, read → map → write steps, and manual
-                review items.
+                source export check, destination import check, endpoint-level read → map → write
+                steps, and manual review items.
               </p>
               <div className="sp-tools">
                 {MCP_TOOLS.map((tool) => (
@@ -180,10 +186,12 @@ export function RunSwitcher() {
               <h3>copy the skill prompt</h3>
               <p>
                 Paste the skill and route into your agent. It checks what the source can export,
-                what the destination can import, and where the API boundary forces a manual rebuild.
+                what the destination can import, the exact endpoint reference, and where the API
+                boundary forces a manual rebuild.
               </p>
               <ul className="sp-feats">
                 <li>checks source export and destination import coverage</li>
+                <li>returns source and destination endpoint references</li>
                 <li>dry-runs before any destination write</li>
                 <li>flags reputation, analytics, and API gaps as manual</li>
               </ul>

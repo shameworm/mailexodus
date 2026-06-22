@@ -6,6 +6,7 @@ import {
   getProviderCoverage,
   type ProviderCoverage,
 } from "./provider-coverage.js";
+import { buildRouteReference, findObjectReference, summarizeEndpoints } from "./route-reference.js";
 
 // How each canonical object maps into Sequenzy's shapes, and which Sequenzy
 // operations an agent should call to write it. Sourced from the provider reference.
@@ -100,21 +101,27 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
   );
   const supported = new Set(from.supportedGroups);
   const toSequenzy = to.slug === "sequenzy";
+  const routeReference = buildRouteReference(from, to);
 
   const steps: PlaybookStep[] = canonicalGroups
     .filter((group) => supported.has(group) && destinationGroups.has(group))
     .map((group, index) => {
       const rule = CANONICAL[group];
       const needsReview = reviewSet.has(group) || destinationReviewSet.has(group);
+      const objectReference = findObjectReference(routeReference, group);
       return {
         step: index + 1,
         group,
         action: needsReview ? "review" : "migrate",
-        read: `Read ${group} from ${from.name}. Source resources: ${from.retrievable}. Docs: ${from.docs}.`,
-        map: `${rule.map} → ${rule.shape}.`,
-        write: toSequenzy
-          ? rule.sequenzyWrite
-          : `Create the equivalent ${group} in ${to.name} via its API, using the same canonical mapping.`,
+        read: objectReference
+          ? summarizeEndpoints(objectReference.source.read)
+          : `Read ${group} from ${from.name}. Source resources: ${from.retrievable}. Docs: ${from.docs}.`,
+        map: objectReference ? objectReference.mapping.join(" ") : `${rule.map} → ${rule.shape}.`,
+        write: objectReference
+          ? summarizeEndpoints(objectReference.destination.write)
+          : toSequenzy
+            ? rule.sequenzyWrite
+            : `Create the equivalent ${group} in ${to.name} via its API, using the same canonical mapping.`,
       };
     });
   const destinationCannotImport = canonicalGroups
@@ -137,6 +144,7 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
         : to.connect,
     },
     steps,
+    routeReference,
     needsReview: [
       ...steps.filter((step) => step.action === "review").map((step) => step.group),
       ...(from.limitations ? [from.limitations] : []),

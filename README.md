@@ -30,6 +30,7 @@ pnpm --filter mailexodus pack
 node packages/mailexodus/bin/mailexodus.js adapters
 node packages/mailexodus/bin/mailexodus.js coverage
 node packages/mailexodus/bin/mailexodus.js info klaviyo
+node packages/mailexodus/bin/mailexodus.js reference --from klaviyo --to mailchimp
 node packages/mailexodus/bin/mailexodus.js migrate --from klaviyo --to sequenzy --dry-run
 ```
 
@@ -39,7 +40,7 @@ It exposes:
 - MCP server: `mailexodus-mcp`
 - Skill: `packages/mailexodus/skill/SKILL.md`
 
-The provider matrix is generated from the project reference and exposed in the app, CLI, MCP server, and skill. Use `coverage` for every provider or `info <provider>` for the exact can-migrate, needs-review, and cannot-migrate groups before promising a migration.
+The provider matrix and route references are exposed in the app, CLI, MCP server, and skill. Use `coverage` for every provider, `info <provider>` for provider-level source/destination coverage, and `reference --from <source> --to <destination>` for endpoint-level route details before promising a migration.
 
 ## Publish
 

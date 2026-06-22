@@ -1,5 +1,6 @@
 import {
   buildPlaybook,
+  buildRouteReference,
   coverageOverview,
   dryRunMigration,
   listAdapters,
@@ -59,7 +60,13 @@ const TOOLS = [
   {
     name: "migration_playbook",
     description:
-      "Step-by-step agent playbook: how to authenticate, and for each object type how to read it from the source, map it to the canonical shape, and write it to the destination — plus what can't migrate and guardrails. mailexodus guides; the agent performs the calls.",
+      "Step-by-step agent playbook with endpoint-level route reference: how to authenticate, what to read from the source, how to map each object type, which destination endpoints can write it, and which objects are blocked or manual. mailexodus guides; the agent performs the calls.",
+    inputSchema: routeSchema,
+  },
+  {
+    name: "route_reference",
+    description:
+      "Endpoint-level reference for a source-to-destination route, including API paths, scopes, docs, mappings, review items, and blocked objects.",
     inputSchema: routeSchema,
   },
   {
@@ -105,6 +112,8 @@ function callTool(name: string | undefined, args: Record<string, unknown>) {
       return planMigration({ from: str(args.from), to: str(args.to) });
     case "migration_playbook":
       return buildPlaybook({ from: str(args.from), to: str(args.to) });
+    case "route_reference":
+      return buildRouteReference({ from: str(args.from), to: str(args.to) });
     case "dry_run_migration":
       return dryRunMigration({ from: str(args.from), to: str(args.to) });
     case "show_schema":
@@ -127,7 +136,7 @@ function handle(message: JsonRpc) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: SERVER_INFO,
       instructions:
-        "mailexodus plans and dry-runs migrations between email platforms. Use list_adapters and provider_info to check coverage, then dry_run_migration before any write.",
+        "mailexodus plans and dry-runs migrations between email platforms. Use list_adapters and provider_info to check coverage, route_reference or migration_playbook for endpoint-level route guidance, then dry_run_migration before any write.",
     });
   }
 

@@ -8,6 +8,7 @@ import {
   getProviderCoverage,
   providerCoverage,
 } from "./provider-coverage.js";
+import { buildRouteReference } from "./route-reference.js";
 
 export type Adapter = {
   read: boolean;
@@ -92,6 +93,7 @@ export function planMigration(input: RouteInput) {
 
   const destinationGroups = getDestinationGroups(destination);
   const destinationNeedsReview = getDestinationNeedsReview(destination);
+  const routeReference = buildRouteReference(source, destination);
   const destinationCannotImport = canonicalGroups
     .filter((group) => source.supportedGroups.includes(group) && !destinationGroups.includes(group))
     .map((group) => `${destination.name} cannot import ${group} through its exposed API.`);
@@ -114,6 +116,7 @@ export function planMigration(input: RouteInput) {
       "render destination objects and review notes",
       "write only after dry-run report is approved",
     ],
+    routeReference,
     manualReview: [...source.coverage.cannotMigrate, ...destinationCannotImport],
     writes:
       "mailexodus returns an agent playbook and dry-run report only. The agent performs destination writes after approval.",
@@ -147,11 +150,13 @@ export function dryRunMigration(input: RouteInput) {
     ok: true,
     mode: "dry-run",
     plan,
+    routeReference: plan.routeReference,
     manifest,
   };
 }
 
 export { buildPlaybook } from "./playbook.js";
+export { buildRouteReference, getRouteReference } from "./route-reference.js";
 export { createEmptyManifest, portableSchema, schemaVersion };
 
 function assertSupported(slug: string | undefined, role: string): PlatformSlug {

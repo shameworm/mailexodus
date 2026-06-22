@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {
   buildPlaybook,
+  buildRouteReference,
   getCoverageOverview,
   getProviderInfo,
   listAdapters,
@@ -29,6 +30,11 @@ try {
     printJson(portableSchema);
   } else if (command === "plan") {
     printJson(planMigration(requiredRoute(options)));
+  } else if (command === "reference" || command === "route-reference") {
+    const route = requiredRoute(options);
+    const from = getProviderInfo(requiredProvider(route.from));
+    const to = getProviderInfo(requiredProvider(route.to));
+    printJson(buildRouteReference(from, to));
   } else if (command === "guide" || command === "migrate") {
     const route = requiredRoute(options);
     printJson({
@@ -99,6 +105,7 @@ Usage:
   mailexodus info klaviyo                              what can/can't migrate for a provider
   mailexodus schema                                    the portable canonical schema
   mailexodus plan --from klaviyo --to sequenzy         high-level migration stages
+  mailexodus reference --from klaviyo --to mailchimp   route endpoint reference
   mailexodus guide --from klaviyo --to sequenzy        full step-by-step agent playbook
   mailexodus migrate --from klaviyo --to sequenzy      alias for guide
 

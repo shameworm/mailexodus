@@ -15,6 +15,8 @@ yourself.** It never moves data on its own.
 2. Get the playbook: `mailexodus guide --from <source> --to <destination>`
    (or the `migration_playbook` MCP tool). It returns:
    - `authenticate` — how to obtain source + destination credentials.
+   - `routeReference` — endpoint-level source and destination references: API paths,
+     scopes, docs, object-specific mapping, review items, and blocked objects.
    - `steps[]` — for each object type: `read` (which source API to call),
      `map` (canonical shape + mapping rule), `write` (which destination call to make —
      e.g. Sequenzy `add_subscriber`, `create_list`, `create_segment`, `create_tag`,
@@ -39,6 +41,7 @@ yourself.** It never moves data on its own.
 ```bash
 npx mailexodus@latest adapters
 npx mailexodus@latest info klaviyo
+npx mailexodus@latest reference --from klaviyo --to mailchimp
 npx mailexodus@latest guide --from klaviyo --to mailchimp
 npx mailexodus@latest schema
 ```
@@ -46,7 +49,7 @@ npx mailexodus@latest schema
 ## MCP
 
 Tools: `list_adapters`, `provider_info`, `coverage_overview`, `plan_migration`,
-`migration_playbook`, `dry_run_migration`, `show_schema`.
+`migration_playbook`, `route_reference`, `dry_run_migration`, `show_schema`.
 
 - Local (stdio): `mailexodus-mcp`
 - Remote (hosted): `https://mailexodus.com/api/mcp`

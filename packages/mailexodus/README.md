@@ -15,6 +15,7 @@ npx mailexodus@latest adapters
 npx mailexodus@latest coverage
 npx mailexodus@latest info klaviyo
 npx mailexodus@latest plan --from klaviyo --to mailchimp
+npx mailexodus@latest reference --from klaviyo --to mailchimp
 npx mailexodus@latest guide --from klaviyo --to mailchimp
 ```
 
@@ -25,7 +26,8 @@ npx mailexodus@latest guide --from klaviyo --to mailchimp
 - `mailexodus info klaviyo` prints detailed source and destination coverage for one provider.
 - `mailexodus schema` prints the portable schema.
 - `mailexodus plan --from klaviyo --to mailchimp` returns migration stages, destination import checks, and manual review risks.
-- `mailexodus guide --from klaviyo --to mailchimp` returns the full read -> map -> write agent playbook.
+- `mailexodus reference --from klaviyo --to mailchimp` returns endpoint-level route detail: API paths, scopes, docs, mappings, review items, and blocked objects.
+- `mailexodus guide --from klaviyo --to mailchimp` returns the full read -> map -> write agent playbook, including `routeReference`.
 
 The CLI never writes provider data. Use `coverage` or `info` before planning because
 each source provider exposes a different mix of subscribers, lists, tags, segments,
@@ -57,6 +59,7 @@ Tools exposed:
 - `plan_migration`
 - `dry_run_migration`
 - `migration_playbook`
+- `route_reference`
 - `show_schema`
 
 ## Skill

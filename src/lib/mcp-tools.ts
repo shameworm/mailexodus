@@ -7,6 +7,11 @@ import {
   getProviderCoverage,
   providerCoverage,
 } from "@/lib/provider-coverage";
+import {
+  buildRouteReference as makeRouteReference,
+  findObjectReference,
+  summarizeEndpoints,
+} from "../../packages/mailexodus/src/route-reference";
 
 export const SCHEMA_VERSION = "0.1.0";
 
@@ -70,6 +75,7 @@ export function planMigration(input: Route) {
   }
   const coverage = getCoverageMatrix(from);
   const destinationGroups = getDestinationGroups(to);
+  const routeReference = makeRouteReference(from, to);
   const destinationCannotImport = canonicalGroups
     .filter((group) => from.supportedGroups.includes(group) && !destinationGroups.includes(group))
     .map((group) => `${to.name} cannot import ${group} through its exposed API.`);
@@ -91,6 +97,7 @@ export function planMigration(input: Route) {
       "render destination objects and review notes",
       "write only after the dry-run report is approved",
     ],
+    routeReference,
     manualReview: [...coverage.cannotMigrate, ...destinationCannotImport],
   };
 }
@@ -119,6 +126,7 @@ export function dryRunMigration(input: Route) {
     schemaVersion: SCHEMA_VERSION,
     from: plan.from,
     to: plan.to,
+    routeReference: plan.routeReference,
     report: {
       moved,
       partial,
@@ -203,21 +211,27 @@ export function buildPlaybook(input: Route) {
   );
   const supported = new Set(from.supportedGroups);
   const toSequenzy = to.slug === "sequenzy";
+  const routeReference = makeRouteReference(from, to);
 
   const steps = canonicalGroups
     .filter((group) => supported.has(group) && destinationGroups.has(group))
     .map((group, index) => {
       const rule = CANONICAL[group];
       const needsReview = reviewSet.has(group) || destinationReviewSet.has(group);
+      const objectReference = findObjectReference(routeReference, group);
       return {
         step: index + 1,
         group,
         action: needsReview ? "review" : "migrate",
-        read: `Read ${group} from ${from.name}. Source resources: ${from.retrievable}. Docs: ${from.docs}.`,
-        map: `${rule.map} → ${rule.shape}.`,
-        write: toSequenzy
-          ? rule.sequenzyWrite
-          : `Create the equivalent ${group} in ${to.name} via its API, using the same canonical mapping.`,
+        read: objectReference
+          ? summarizeEndpoints(objectReference.source.read)
+          : `Read ${group} from ${from.name}. Source resources: ${from.retrievable}. Docs: ${from.docs}.`,
+        map: objectReference ? objectReference.mapping.join(" ") : `${rule.map} → ${rule.shape}.`,
+        write: objectReference
+          ? summarizeEndpoints(objectReference.destination.write)
+          : toSequenzy
+            ? rule.sequenzyWrite
+            : `Create the equivalent ${group} in ${to.name} via its API, using the same canonical mapping.`,
       };
     });
   const destinationCannotImport = canonicalGroups
@@ -240,6 +254,7 @@ export function buildPlaybook(input: Route) {
         : to.connect,
     },
     steps,
+    routeReference,
     needsReview: [
       ...steps.filter((step) => step.action === "review").map((step) => step.group),
       ...(from.limitations ? [from.limitations] : []),
@@ -249,4 +264,13 @@ export function buildPlaybook(input: Route) {
     guardrails: GUARDRAILS,
     canonicalSchema: "Call show_schema for the portable shapes (profile, segment, template, flow).",
   };
+}
+
+export function buildRouteReference(input: Route) {
+  const from = requireProvider(input.from, "source");
+  const to = requireProvider(input.to, "destination");
+  if (from.slug === to.slug) {
+    throw new Error("Source and destination must be different platforms.");
+  }
+  return makeRouteReference(from, to);
 }
