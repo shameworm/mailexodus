@@ -10,10 +10,18 @@ import {
 import { MigrationPlanner } from "@/components/migration-planner";
 import { RunSwitcher } from "@/components/run-switcher";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
+import { buildAgentPrompt } from "@/lib/agent-prompt";
 import { featuredFromSlugs, getPlatform, platforms } from "@/lib/migrations";
 import { canonicalGroups } from "@/lib/provider-coverage";
 
-const command = "npx mailexodus@latest migrate --from klaviyo --dry-run";
+const heroPrompt = buildAgentPrompt(
+  { slug: "klaviyo", name: "Klaviyo" },
+  { slug: "mailchimp", name: "Mailchimp" },
+);
+const finalPrompt = buildAgentPrompt(
+  { slug: "klaviyo", name: "Klaviyo" },
+  { slug: "mailchimp", name: "Mailchimp" },
+);
 const sourceCount = platforms.filter(
   (platform) => platform.slug !== "sequenzy" && platform.slug !== "other",
 ).length;
@@ -42,27 +50,30 @@ export default function Home() {
                 </span>
               </div>
               <h1>
-                leave your email platform. take the <span className="glow">flows</span> with you.
+                leave your email platform. give your agent the <span className="glow">playbook</span>.
               </h1>
               <p className="lede">
-                Migrate contacts, segments, templates, and the automations everyone swears
-                you&apos;ll lose &mdash; straight over your old platform&apos;s API.{" "}
-                <b>Not a checklist. A command.</b>
+                mailexodus gives your agent the migration plan: what the source can export, what the
+                destination can import, and which flows need human review.{" "}
+                <b>Not a checklist. A skill plus a prompt.</b>
               </p>
 
               <div className="cli-row">
                 <div className="cli">
-                  <span className="prompt">$</span>
+                  <span className="prompt">agent</span>
                   <code>
-                    mailexodus migrate <span className="flag">--from</span>{" "}
-                    <span className="arg">klaviyo</span> <span className="flag">--dry-run</span>
+                    Use mailexodus skill: <span className="arg">Klaviyo → Mailchimp</span> playbook
                   </code>
-                  <CopyCommand command={command} />
+                  <CopyCommand
+                    command={heroPrompt}
+                    label="copy skill + prompt"
+                    ariaLabel="Copy mailexodus skill prompt"
+                  />
                 </div>
               </div>
               <div className="cli-row">
                 <a className="btn-primary" href="#planner">
-                  see what moves <span>→</span>
+                  build the playbook <span>→</span>
                 </a>
                 <a className="btn-ghost" href="https://github.com/Sequenzy/mailexodus">
                   star on github <GitHubStars />
@@ -123,15 +134,15 @@ export default function Home() {
           <div className="wrap">
             <Reveal>
               <span className="eyebrow">{"// the difference"}</span>
-              <h2>everyone hands you a pdf. this moves your stuff.</h2>
+              <h2>everyone hands you a pdf. this gives your agent the route.</h2>
               <p className="body-lg">
                 The category ships migration &ldquo;tools&rdquo; that are really checklists. Export
                 this, rebuild that, good luck with the automations.{" "}
                 <b>
-                  mailexodus reads your old platform&apos;s API, normalizes everything to one open
-                  schema, and writes it into the new one.
+                  mailexodus tells your agent what the source can export, what the destination can
+                  import, and how to map the portable objects between them.
                 </b>{" "}
-                The parts that can be automated, are.
+                The parts that can be safely automated, are; the rest is flagged before anyone writes.
               </p>
             </Reveal>
             <Reveal className="wedge-grid" delay={80}>
@@ -145,10 +156,10 @@ export default function Home() {
               </div>
               <div className="wcard new">
                 <span className="tag">mailexodus</span>
-                <h3>one command</h3>
+                <h3>agent playbook</h3>
                 <p>
-                  Pulls contacts, fields, segments, templates, and flow definitions over APIs.
-                  Rebuilds them in the destination and returns a report of exactly what moved.
+                  Generates read, map, and write steps for the agent. It also marks destination
+                  import gaps, like Mailchimp automations, before the rebuild starts.
                 </p>
               </div>
             </Reveal>
@@ -162,8 +173,9 @@ export default function Home() {
               <h2>see your migration before you run it.</h2>
               <p className="body-lg">
                 Pick where you&apos;re leaving. mailexodus maps that provider&apos;s real API surface
-                to one portable schema and shows you exactly what moves cleanly, what a human should
-                review, and what stays behind. <b>A live dry-run &mdash; no signup, no writes.</b>
+                to one portable schema, checks what the destination can actually import, and shows
+                exactly what moves cleanly, what a human should review, and what stays behind.{" "}
+                <b>A live route check &mdash; no signup, no writes.</b>
               </p>
             </Reveal>
             <Reveal delay={60}>
@@ -179,12 +191,13 @@ export default function Home() {
               <h2>what moves, and what doesn&apos;t.</h2>
               <p className="body-lg">
                 No tool can move everything, and anyone who says otherwise is selling you the
-                checklist. Here&apos;s the real line.
+                checklist. The real line depends on both APIs: what your old platform exports and
+                what the new one imports.
               </p>
             </Reveal>
             <Reveal className="moves-grid" delay={80}>
               <div className="mcol yes">
-                <div className="mhead">→ moves cleanly</div>
+                <div className="mhead">→ exports + imports cleanly</div>
                 <ul>
                   <li>
                     <span className="mk">+</span>
@@ -258,7 +271,8 @@ export default function Home() {
             </Reveal>
             <Reveal>
               <p className="moves-foot">
-                You see exactly what transferred and what needs review.{" "}
+                You see exactly what can transfer, what the destination cannot import, and what
+                needs review.{" "}
                 <b>Before you commit, not after.</b>
               </p>
             </Reveal>
@@ -333,11 +347,11 @@ export default function Home() {
         <section className="block" id="run">
           <div className="wrap">
             <Reveal>
-              <span className="eyebrow">{"// three ways to run it"}</span>
-              <h2>a command, an agent, or a skill.</h2>
+              <span className="eyebrow">{"// three ways to hand it off"}</span>
+              <h2>a skill, an MCP server, or a CLI playbook.</h2>
               <p className="body-lg">
-                Same engine, three front doors. Run it yourself from the terminal, hand it to an
-                agent over MCP, or drop the bundled skill into your coding agent.
+                Same engine, three front doors. Copy the skill prompt into your agent, connect it
+                over MCP, or inspect the playbook yourself from the terminal.
               </p>
             </Reveal>
             <Reveal delay={60}>
@@ -376,7 +390,8 @@ export default function Home() {
               <h2>pick the platform you&apos;re leaving.</h2>
               <p className="body-lg">
                 Every supported source has its own page — real API coverage, adapter notes, and a
-                live dry-run you can run against any destination. Plus an alternatives guide for each.
+                route playbook you can generate against any destination. Plus an alternatives guide
+                for each.
               </p>
             </Reveal>
             <Reveal className="migration-grid" delay={80}>
@@ -436,14 +451,14 @@ export default function Home() {
               </Faq>
               <Faq q="Which platforms can I migrate between?">
                 {sourceCount}+ sources today &mdash; Klaviyo, Mailchimp, Customer.io, ActiveCampaign,
-                Brevo, MailerLite, HubSpot, and more. Sequenzy is the live write target; other
-                destinations receive the normalized schema handoff while their write adapters land.
-                Run the planner above for any pair.
+                Brevo, MailerLite, HubSpot, and more. The planner checks both sides of each route:
+                source export coverage and destination import coverage. Run it above for any pair.
               </Faq>
               <Faq q="Can an AI agent run the migration for me?">
                 Yes. mailexodus ships as an MCP server and a bundled agent skill. An agent can list
-                adapters, inspect coverage, generate the dry-run report, and stage the exact command
-                &mdash; then hand it to you for approval before anything is committed.
+                adapters, inspect source and destination coverage, generate the dry-run report, and
+                stage the read/map/write steps &mdash; then hand it to you for approval before
+                anything is committed.
               </Faq>
             </Reveal>
           </div>
@@ -455,14 +470,18 @@ export default function Home() {
               <span className="eyebrow">{"// it's free, it's yours"}</span>
               <h2>stop being held hostage by an export button.</h2>
               <p className="lede">
-                Your audience, your automations, your years of work. Take them with you &mdash; in
-                one command.
+                Your audience, your automations, your years of work. Give your agent the skill,
+                prompt, and route before you move.
               </p>
               <div className="cli-row">
                 <div className="cli">
-                  <span className="prompt">$</span>
-                  <code>npx mailexodus@latest migrate --dry-run</code>
-                  <CopyCommand command="npx mailexodus@latest migrate --dry-run" />
+                  <span className="prompt">agent</span>
+                  <code>Use mailexodus skill: migration playbook + dry-run report</code>
+                  <CopyCommand
+                    command={finalPrompt}
+                    label="copy skill + prompt"
+                    ariaLabel="Copy mailexodus skill prompt"
+                  />
                 </div>
               </div>
               <div className="cli-row">

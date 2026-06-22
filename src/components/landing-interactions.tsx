@@ -12,7 +12,17 @@ function reducedMotion() {
   );
 }
 
-export function CopyCommand({ command }: { command: string }) {
+export function CopyCommand({
+  command,
+  label = "copy",
+  copiedLabel = "copied",
+  ariaLabel = "Copy text",
+}: {
+  command: string;
+  label?: string;
+  copiedLabel?: string;
+  ariaLabel?: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -26,8 +36,8 @@ export function CopyCommand({ command }: { command: string }) {
   }
 
   return (
-    <button className={`copy-btn ${copied ? "done" : ""}`} onClick={copy} type="button" aria-label="Copy command">
-      {copied ? "copied" : "copy"}
+    <button className={`copy-btn ${copied ? "done" : ""}`} onClick={copy} type="button" aria-label={ariaLabel}>
+      {copied ? copiedLabel : label}
     </button>
   );
 }
@@ -78,10 +88,7 @@ export function Reveal({
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    if (reducedMotion()) {
-      setShown(true);
-      return;
-    }
+    if (reducedMotion()) return;
 
     const element = ref.current;
     if (!element) return;
@@ -132,8 +139,8 @@ export function StatNumber({
 
   useEffect(() => {
     if (reducedMotion()) {
-      setDisplay(value);
-      return;
+      const id = window.setTimeout(() => setDisplay(value), 0);
+      return () => window.clearTimeout(id);
     }
 
     const element = ref.current;
@@ -186,22 +193,21 @@ export function StatNumber({
 /* ---- animated hero terminal ---- */
 type TermLine = { html: string; pause?: number };
 
-const HERO_COMMAND = "npx mailexodus@latest migrate --from klaviyo --to sequenzy --dry-run";
+const HERO_COMMAND = "Use mailexodus skill: Klaviyo → Mailchimp playbook";
 
 const HERO_LINES: TermLine[] = [
-  { html: `<span class="dim">→ klaviyo: authenticated, reading source…</span>`, pause: 360 },
-  { html: `<span class="ok">  ✓ 41,892 subscribers · 18 lists · 9 segments</span>` },
-  { html: `<span class="ok">  ✓ 26 templates · 12 campaigns · 7 flows</span>`, pause: 300 },
+  { html: `<span class="dim">→ klaviyo export surface…</span> <span class="ok">8 types exposed ✓</span>`, pause: 360 },
+  { html: `<span class="ok">  ✓ subscribers · lists · segments · fields · suppressions</span>` },
+  { html: `<span class="ok">  ✓ campaigns · templates · flows</span>`, pause: 300 },
   { html: `<span class="dim">→ normalizing to portable schema</span> <span class="vl">v0.1</span><span class="ok"> ✓</span>` },
-  { html: `<span class="dim">→ rendering sequenzy objects…</span> <span class="ok">staged ✓</span>`, pause: 320 },
+  { html: `<span class="dim">→ mailchimp import surface…</span> <span class="warn">7 importable · 2 review · 1 blocked</span>`, pause: 320 },
   { html: `&nbsp;` },
-  { html: `<span class="head">dry-run report</span>  <span class="dim">(0 writes)</span>` },
-  { html: `<span class="ok">  moved   </span><span class="dim"> subscribers, lists, segments, fields,</span>` },
-  { html: `<span class="dim">           tags, suppressions, campaigns, templates</span>` },
-  { html: `<span class="warn">  review  </span><span class="dim"> 7 flows — branch logic before activation</span>` },
-  { html: `<span class="bad">  skipped </span><span class="dim"> sender reputation, open/click history</span>`, pause: 220 },
+  { html: `<span class="head">agent playbook</span>  <span class="dim">(0 writes)</span>` },
+  { html: `<span class="ok">  import  </span><span class="dim"> subscribers, lists, fields, campaigns, templates</span>` },
+  { html: `<span class="warn">  review  </span><span class="dim"> segments and suppression mapping</span>` },
+  { html: `<span class="bad">  manual  </span><span class="dim"> customer journeys / automation graph</span>`, pause: 220 },
   { html: `&nbsp;` },
-  { html: `<span class="ok">✓ report ready.</span> <span class="dim">review, then run with</span> <span class="vl">--commit</span>` },
+  { html: `<span class="ok">✓ skill + prompt ready.</span> <span class="dim">agent waits for approval</span>` },
 ];
 
 export function HeroTerminal() {
@@ -212,9 +218,11 @@ export function HeroTerminal() {
 
   useEffect(() => {
     if (reducedMotion()) {
-      setTyped(HERO_COMMAND.length);
-      setRevealed(HERO_LINES.length);
-      return;
+      const id = window.setTimeout(() => {
+        setTyped(HERO_COMMAND.length);
+        setRevealed(HERO_LINES.length);
+      }, 0);
+      return () => window.clearTimeout(id);
     }
 
     const timeouts: number[] = [];
@@ -263,7 +271,7 @@ export function HeroTerminal() {
         <span className="tb-dot r" />
         <span className="tb-dot y" />
         <span className="tb-dot g" />
-        <span className="tb-title">mailexodus — sample dry-run</span>
+        <span className="tb-title">mailexodus — sample playbook</span>
       </div>
       <div className="term-body">
         <div className="term-line">

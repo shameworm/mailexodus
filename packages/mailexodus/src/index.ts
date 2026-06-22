@@ -1,5 +1,13 @@
 import { createEmptyManifest, portableSchema, schemaVersion } from "./schema.js";
-import { getCoverageMatrix, getProviderCoverage, providerCoverage } from "./provider-coverage.js";
+import {
+  canonicalGroups,
+  getCoverageMatrix,
+  getDestinationCoverage,
+  getDestinationGroups,
+  getDestinationNeedsReview,
+  getProviderCoverage,
+  providerCoverage,
+} from "./provider-coverage.js";
 
 export type Adapter = {
   read: boolean;
@@ -21,7 +29,7 @@ export const adapters: Record<string, Adapter> = Object.fromEntries(
     provider.slug,
     {
       read: provider.slug !== "sequenzy",
-      write: provider.slug === "sequenzy",
+      write: provider.slug !== "other",
       notes: [provider.mode, ...provider.supportedGroups],
     },
   ]),
@@ -33,8 +41,9 @@ export function listAdapters() {
     name: provider.name,
     mode: provider.mode,
     supportedGroups: provider.supportedGroups,
+    destinationGroups: getDestinationGroups(provider),
     read: provider.slug !== "sequenzy",
-    write: provider.slug === "sequenzy",
+    write: provider.slug !== "other",
   }));
 }
 
@@ -48,6 +57,7 @@ export function getProviderInfo(slug: string) {
   return {
     ...provider,
     coverage: getCoverageMatrix(provider),
+    destinationCoverage: getDestinationCoverage(provider),
   };
 }
 
@@ -57,6 +67,7 @@ export function getCoverageOverview() {
     name: provider.name,
     mode: provider.mode,
     coverage: getCoverageMatrix(provider),
+    destinationCoverage: getDestinationCoverage(provider),
   }));
 }
 
@@ -72,40 +83,64 @@ export function planMigration(input: RouteInput) {
     throw new Error(`The ${from} adapter cannot read yet.`);
   }
 
-  if (!adapters[to]?.write) {
-    throw new Error(`The ${to} adapter cannot write yet. Current preview write target is sequenzy; use info for source coverage.`);
+  const source = getProviderInfo(from);
+  const destination = getProviderCoverage(to);
+
+  if (!destination || !adapters[to]?.write) {
+    throw new Error(`The ${to} adapter cannot be used as a concrete destination. Run mailexodus adapters for slugs.`);
   }
 
-  const source = getProviderInfo(from);
+  const destinationGroups = getDestinationGroups(destination);
+  const destinationNeedsReview = getDestinationNeedsReview(destination);
+  const destinationCannotImport = canonicalGroups
+    .filter((group) => source.supportedGroups.includes(group) && !destinationGroups.includes(group))
+    .map((group) => `${destination.name} cannot import ${group} through its exposed API.`);
 
   return {
     from,
     to,
     source,
+    destination: {
+      ...destination,
+      canImport: destinationGroups,
+      needsReview: destinationNeedsReview,
+      cannotImport: source.supportedGroups.filter((group) => !destinationGroups.includes(group)),
+    },
     stages: [
       "authenticate source",
       `read supported source groups: ${source.supportedGroups.join(", ")}`,
+      `confirm destination import groups: ${destinationGroups.join(", ")}`,
       "normalize into the mailexodus portable schema",
       "render destination objects and review notes",
       "write only after dry-run report is approved",
     ],
-    manualReview: source.coverage.cannotMigrate,
-    sequenzy:
-      to === "sequenzy"
-        ? "Current preview output includes campaigns, sequences, segments, and review notes for the first write adapter."
-        : "Other destination adapters can use the same portable schema once write support is implemented.",
+    manualReview: [...source.coverage.cannotMigrate, ...destinationCannotImport],
+    writes:
+      "mailexodus returns an agent playbook and dry-run report only. The agent performs destination writes after approval.",
   };
 }
 
 export function dryRunMigration(input: RouteInput) {
   const plan = planMigration(input);
   const manifest = createEmptyManifest({ from: plan.from, to: plan.to });
+  const destinationGroups = new Set(plan.destination.canImport);
+  const destinationReview = new Set(plan.destination.needsReview);
 
-  manifest.report.moved = [
-    ...plan.source.coverage.canMigrate.map((group) => `${group}: planned`),
+  manifest.report.moved = plan.source.coverage.canMigrate
+    .filter((group) => destinationGroups.has(group) && !destinationReview.has(group))
+    .map((group) => `${group}: planned`);
+  manifest.report.partial = [
+    ...plan.source.coverage.needsReview,
+    ...plan.source.coverage.canMigrate.filter(
+      (group) => destinationGroups.has(group) && destinationReview.has(group),
+    ),
   ];
-  manifest.report.partial = plan.source.coverage.needsReview;
-  manifest.report.skipped = plan.source.coverage.cannotMigrate;
+  manifest.report.skipped = [
+    ...plan.source.coverage.cannotMigrate,
+    ...plan.source.coverage.canMigrate
+      .filter((group) => !destinationGroups.has(group))
+      .map((group) => `${plan.destination.name} cannot import ${group} through its exposed API.`),
+  ];
   manifest.report.manualReview = plan.manualReview;
 
   return {

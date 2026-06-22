@@ -400,6 +400,7 @@ a {
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .copy-btn:hover,
@@ -1851,6 +1852,7 @@ a {
 .planner-meta .pm-row .v {
   color: var(--paper);
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .planner-meta .pm-row .v.mint {

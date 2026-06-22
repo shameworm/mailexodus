@@ -23,11 +23,11 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://mailexodus.com"),
   title: {
-    default: "mailexodus — migrate email platforms without rebuilding every flow",
+    default: "mailexodus — agent playbooks for email platform migration",
     template: "%s | mailexodus",
   },
   description:
-    "Free, open source CLI and MCP server for migrating contacts, segments, templates, and automations between email platforms. Run a live dry-run report before you move.",
+    "Free, open source skill, CLI, and MCP server for planning email platform migrations. Check source exports, destination imports, and manual-review gaps before your agent writes.",
   keywords: [
     "email migration",
     "migrate email platform",
@@ -42,18 +42,18 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "mailexodus — leave your email platform, take the flows with you",
+    title: "mailexodus — agent playbooks for email platform migration",
     description:
-      "Migrate contacts, segments, templates, and automations between email tools over their APIs. Not a checklist. A command.",
+      "Generate a migration playbook that checks what the source can export, what the destination can import, and what needs manual review.",
     type: "website",
     url: "https://mailexodus.com",
     siteName: "mailexodus",
   },
   twitter: {
     card: "summary_large_image",
-    title: "mailexodus — leave your email platform, take the flows with you",
+    title: "mailexodus — agent playbooks for email platform migration",
     description:
-      "Free, open source migration for contacts, segments, templates, and automations. Live dry-run before you move.",
+      "Free, open source migration playbooks for agents. Check source exports and destination imports before you move.",
   },
 };
 

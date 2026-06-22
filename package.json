@@ -7,6 +7,7 @@
     "build": "next build",
     "build:package": "pnpm --filter mailexodus build",
     "start": "next start",
+    "test:package": "pnpm --filter mailexodus test",
     "lint": "eslint",
     "pack:cli": "pnpm --filter mailexodus pack"
   },

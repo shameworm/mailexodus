@@ -3,11 +3,12 @@ import Link from "next/link";
 import { MigrationPlanner } from "@/components/migration-planner";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
 import { fromPlatforms, toPlatforms } from "@/lib/migrations";
+import { getDestinationGroups } from "@/lib/provider-coverage";
 
 export const metadata: Metadata = {
   title: "Email platform migrations",
   description:
-    "Migrate from or to Klaviyo, Customer.io, Mailchimp, ActiveCampaign, Brevo, MailerLite, HubSpot, and more. Choose a source and destination and run a live dry-run report.",
+    "Plan migrations from or to Klaviyo, Customer.io, Mailchimp, ActiveCampaign, Brevo, MailerLite, HubSpot, and more. Compare source exports, destination imports, and review gaps.",
 };
 
 export default function MigrationsPage() {
@@ -26,8 +27,8 @@ export default function MigrationsPage() {
             <h1>every migration, one schema.</h1>
             <p className="lede">
               Choose where you&apos;re coming from and where you&apos;re going. mailexodus shows what
-              moves cleanly, what needs review, and what stays behind — computed live from each
-              provider&apos;s real API surface.
+              moves cleanly, what needs review, and what stays behind — computed live from source
+              export coverage and destination import coverage.
             </p>
           </div>
         </section>
@@ -44,7 +45,7 @@ export default function MigrationsPage() {
             <h2>leave any platform.</h2>
             <p className="body-lg">
               Each source page carries its real coverage — what the API exposes, what needs review,
-              and what stays behind.
+              and what destination gaps can block the route.
             </p>
             <div className="migration-grid">
               {fromPlatforms.map((platform) => (
@@ -66,7 +67,7 @@ export default function MigrationsPage() {
             <h2>move into a new model.</h2>
             <p className="body-lg">
               Normalize your current platform into the portable schema, then render it into a new
-              destination&apos;s shape.
+              destination&apos;s shape only where that destination exposes a safe import surface.
             </p>
             <div className="migration-grid">
               {toPlatforms.map((platform) => (
@@ -74,7 +75,7 @@ export default function MigrationsPage() {
                   <span className="route">/migrate-to/{platform.slug}</span>
                   <h3>Migrate to {platform.name}</h3>
                   <p>
-                    {platform.category} · receives {platform.supportedGroups.slice(0, 4).join(", ")}
+                    {platform.category} · imports {getDestinationGroups(platform).slice(0, 4).join(", ")}
                   </p>
                 </Link>
               ))}

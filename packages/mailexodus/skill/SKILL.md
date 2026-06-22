@@ -19,20 +19,27 @@ yourself.** It never moves data on its own.
      `map` (canonical shape + mapping rule), `write` (which destination call to make —
      e.g. Sequenzy `add_subscriber`, `create_list`, `create_segment`, `create_tag`,
      `create_template`, `create_campaign`, `create_sequence`).
-   - `needsReview` — exposed, but verify before activating.
+   - destination import coverage — what the destination can write/import, what needs
+     review, and what the destination API does not expose.
+   - `needsReview` — exposed by both sides, but verify before activating.
    - `cannotMigrate` — do NOT promise these (sender reputation, historical analytics,
-     in-flight contacts, A/B history, provider-only assets, unsupported objects).
+     in-flight contacts, A/B history, provider-only assets, unsupported source objects,
+     and destination import gaps).
    - `guardrails` — warmup, suppressions, keep the source live, verify counts.
-3. Execute each step yourself, in order, using the source + destination APIs (for a
-   Sequenzy destination you may use the Sequenzy MCP tools).
-4. Verify counts per object type against the source. Honor suppressions before any send.
+3. Before writes, report both sides:
+   - what the source can export through its API.
+   - what the destination can import or write through its API.
+   - what moves cleanly, needs review, or cannot move because either side does not
+     expose it.
+4. Execute each approved step yourself, in order, using the source + destination APIs.
+5. Verify counts per object type against the source. Honor suppressions before any send.
 
 ## Commands
 
 ```bash
 npx mailexodus@latest adapters
 npx mailexodus@latest info klaviyo
-npx mailexodus@latest guide --from klaviyo --to sequenzy
+npx mailexodus@latest guide --from klaviyo --to mailchimp
 npx mailexodus@latest schema
 ```
 
@@ -49,4 +56,7 @@ Tools: `list_adapters`, `provider_info`, `coverage_overview`, `plan_migration`,
 - Stay read-only on the source. Confirm with the user before any destination write.
 - Never email a suppressed address; apply suppression state first.
 - Treat `cannotMigrate` items as out of scope — say so plainly rather than faking them.
+- If the source exposes an object but the destination cannot import it, mark it manual.
+  For example, Mailchimp does not expose a clean Customer Journey / automation graph
+  import path; do not promise full automation import into Mailchimp.
 - Migrate as drafts/disabled; let the user review and activate.

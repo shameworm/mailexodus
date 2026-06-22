@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MigrateToArticle } from "@/components/platform-article";
 import { SiteFooter, SiteNav } from "@/components/site-shell";
 import { getToPlatform, toPlatforms } from "@/lib/migrations";
+import { getDestinationGroups } from "@/lib/provider-coverage";
 
 type Props = {
   params: Promise<{
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Migration destination not found" };
   }
 
-  const description = `Move into ${platform.name} without rebuilding by hand. mailexodus normalizes your current platform into a portable schema and shows what maps cleanly into ${platform.name} before you commit.`;
+  const imports = getDestinationGroups(platform).slice(0, 4).join(", ");
+  const description = `Move into ${platform.name} with an agent playbook that checks source exports against ${platform.name} import support for ${imports} before you approve writes.`;
 
   return {
     title: `Migrate to ${platform.name}`,

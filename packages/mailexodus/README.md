@@ -1,6 +1,12 @@
 # mailexodus
 
-Open source CLI and MCP server for migrating email platforms through a portable automation schema.
+Open source skill, CLI, and MCP server for planning email platform migrations through a
+portable automation schema.
+
+mailexodus is an **agent playbook generator, not an automatic migrator**. It tells an
+agent what the source platform can export, what the destination platform can import,
+how to map portable objects, and which parts require manual review. The agent performs
+API reads and writes only after you approve the dry-run report.
 
 The implementation is TypeScript in `src/` and builds to `dist/` for npm.
 
@@ -8,26 +14,31 @@ The implementation is TypeScript in `src/` and builds to `dist/` for npm.
 npx mailexodus@latest adapters
 npx mailexodus@latest coverage
 npx mailexodus@latest info klaviyo
-npx mailexodus@latest plan --from klaviyo --to sequenzy
-npx mailexodus@latest migrate --from klaviyo --to sequenzy --dry-run
+npx mailexodus@latest plan --from klaviyo --to mailchimp
+npx mailexodus@latest guide --from klaviyo --to mailchimp
 ```
 
 ## CLI
 
-- `mailexodus adapters` lists supported read/write adapters.
-- `mailexodus coverage` prints every provider's exact can-migrate, needs-review, and cannot-migrate groups.
-- `mailexodus info klaviyo` prints detailed coverage for one provider.
+- `mailexodus adapters` lists supported source and destination adapters.
+- `mailexodus coverage` prints every provider's source-export and destination-import coverage.
+- `mailexodus info klaviyo` prints detailed source and destination coverage for one provider.
 - `mailexodus schema` prints the portable schema.
-- `mailexodus plan --from klaviyo --to sequenzy` returns migration stages and manual review risks.
-- `mailexodus migrate --from klaviyo --to sequenzy --dry-run` returns a safe report.
+- `mailexodus plan --from klaviyo --to mailchimp` returns migration stages, destination import checks, and manual review risks.
+- `mailexodus guide --from klaviyo --to mailchimp` returns the full read -> map -> write agent playbook.
 
-The preview package intentionally blocks real provider writes until production adapters and credential handling are wired.
-Current preview write output targets the first destination adapter. Use `coverage` or `info` before planning because each source provider exposes a different mix of subscribers, lists, tags, segments, custom fields, suppressions, campaigns, templates, and automations.
+The CLI never writes provider data. Use `coverage` or `info` before planning because
+each source provider exposes a different mix of subscribers, lists, tags, segments,
+custom fields, suppressions, campaigns, templates, and automations, and each
+destination exposes a different import surface. For example, Klaviyo can expose
+flows, but Mailchimp does not expose a clean Customer Journey / automation graph
+import path, so mailexodus marks automations as manual for that route.
 
 ## Development
 
 ```bash
 pnpm --filter mailexodus build
+pnpm --filter mailexodus test
 ```
 
 ## MCP
@@ -45,6 +56,7 @@ Tools exposed:
 - `coverage_overview`
 - `plan_migration`
 - `dry_run_migration`
+- `migration_playbook`
 - `show_schema`
 
 ## Skill

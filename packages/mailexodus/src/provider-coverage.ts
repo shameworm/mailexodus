@@ -6,6 +6,9 @@ export type ProviderCoverage = {
   mode: ProviderMode;
   category: "automation" | "commerce" | "crm" | "email" | "newsletter" | "transactional";
   supportedGroups: string[];
+  destinationGroups?: string[];
+  destinationNeedsReview?: string[];
+  destinationLimitations?: string;
   docs: string;
   connect: string;
   retrievable: string;
@@ -455,6 +458,21 @@ export const providerCoverage = [
       "templates",
       "automations"
     ],
+    "destinationGroups": [
+      "subscribers",
+      "lists",
+      "tags",
+      "segments",
+      "custom fields",
+      "suppressions",
+      "campaigns",
+      "templates"
+    ],
+    "destinationNeedsReview": [
+      "segments",
+      "suppressions"
+    ],
+    "destinationLimitations": "Mailchimp can receive audiences, members, merge fields, tags, suppression state, campaigns, and templates through its API. Full Customer Journey and automation graph import is not exposed as a clean write surface, and segment rules should be reviewed before activation.",
     "docs": "Mailchimp Marketing API (https://mailchimp.com/developer/marketing/api/)",
     "connect": "In Mailchimp, open Profile, Extras, API keys, then create or copy an API key with access to audiences, campaigns, templates, and automations",
     "retrievable": "members; audiences; tags; segments; merge fields; suppressions; campaigns; templates; customer journeys",
@@ -798,7 +816,7 @@ export const providerCoverage = [
   }
 ] as const satisfies readonly ProviderCoverage[];
 
-export function getProviderCoverage(slug: string) {
+export function getProviderCoverage(slug: string): ProviderCoverage | undefined {
   return providerCoverage.find((provider) => provider.slug === normalizeProviderSlug(slug));
 }
 
@@ -812,6 +830,24 @@ export const providerAliases: Record<string, string> = {
   convertkit: "kit",
   sendinblue: "brevo",
 };
+
+export function getDestinationGroups(provider: ProviderCoverage) {
+  return provider.destinationGroups ?? provider.supportedGroups;
+}
+
+export function getDestinationNeedsReview(provider: ProviderCoverage) {
+  return provider.destinationNeedsReview ?? [];
+}
+
+export function getDestinationCoverage(provider: ProviderCoverage) {
+  const importable = new Set(getDestinationGroups(provider));
+  return {
+    canImport: canonicalGroups.filter((group) => importable.has(group)),
+    needsReview: getDestinationNeedsReview(provider),
+    cannotImport: canonicalGroups.filter((group) => !importable.has(group)),
+    limitations: provider.destinationLimitations || provider.limitations,
+  };
+}
 
 export function getCoverageMatrix(provider: ProviderCoverage) {
   const supported = new Set(provider.supportedGroups);

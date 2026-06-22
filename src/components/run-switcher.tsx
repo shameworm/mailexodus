@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CopyCommand } from "@/components/landing-interactions";
+import { buildAgentPrompt } from "@/lib/agent-prompt";
 
 type TabId = "cli" | "mcp" | "skill";
 
@@ -13,10 +14,21 @@ const MCP_CONFIG = `{
   }
 }`;
 
-const MIGRATE_CMD = "npx mailexodus@latest guide --from klaviyo --to mailchimp";
-const SKILL_INSTALL = "npx skills add Sequenzy/mailexodus";
+const AGENT_PROMPT = buildAgentPrompt(
+  { slug: "klaviyo", name: "Klaviyo" },
+  { slug: "mailchimp", name: "Mailchimp" },
+);
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
+  {
+    id: "skill",
+    label: "agent skill",
+    icon: (
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+        <path d="M10 4h4v3a2 2 0 1 0 0 4v3h-4v-3a2 2 0 1 1 0-4V4ZM14 11h3a2 2 0 1 1-4 0M4 14v6h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
   {
     id: "cli",
     label: "cli",
@@ -35,15 +47,6 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
       </svg>
     ),
   },
-  {
-    id: "skill",
-    label: "agent skill",
-    icon: (
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
-        <path d="M10 4h4v3a2 2 0 1 0 0 4v3h-4v-3a2 2 0 1 1 0-4V4ZM14 11h3a2 2 0 1 1-4 0M4 14v6h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
 ];
 
 const MCP_TOOLS = [
@@ -56,7 +59,7 @@ const MCP_TOOLS = [
 ];
 
 export function RunSwitcher() {
-  const [tab, setTab] = useState<TabId>("cli");
+  const [tab, setTab] = useState<TabId>("skill");
 
   return (
     <div className="switcher">
@@ -80,15 +83,16 @@ export function RunSwitcher() {
         {tab === "cli" ? (
           <div className="sp-grid">
             <div className="sp-copy">
-              <h3>run it yourself</h3>
+              <h3>inspect it yourself</h3>
               <p>
                 One command returns the full migration playbook — auth, per-object read → map →
-                write, and what can&apos;t move. Your agent runs the calls; the CLI never writes.
+                write, destination import limits, and what can&apos;t move. Your agent runs the
+                calls; the CLI never writes.
               </p>
               <ul className="sp-feats">
                 <li>zero install — runs with npx</li>
                 <li>scriptable &amp; CI-friendly</li>
-                <li>guides the agent, never writes blind</li>
+                <li>copies the agent prompt, not a write command</li>
               </ul>
             </div>
             <div className="sp-term">
@@ -97,7 +101,11 @@ export function RunSwitcher() {
                 <span className="tb-dot y" />
                 <span className="tb-dot g" />
                 <span className="tb-title">terminal</span>
-                <CopyCommand command={MIGRATE_CMD} />
+                <CopyCommand
+                  command={AGENT_PROMPT}
+                  label="copy prompt"
+                  ariaLabel="Copy mailexodus agent prompt"
+                />
               </div>
               <div className="term-body">
                 <div className="term-line">
@@ -127,7 +135,8 @@ export function RunSwitcher() {
               <p>
                 A hosted, remote MCP server — nothing to install. Point any agent at{" "}
                 <code>mailexodus.com/api/mcp</code>; <code>migration_playbook</code> returns the
-                read → map → write steps and the agent performs the calls.
+                source export check, destination import check, read → map → write steps, and manual
+                review items.
               </p>
               <div className="sp-tools">
                 {MCP_TOOLS.map((tool) => (
@@ -168,15 +177,15 @@ export function RunSwitcher() {
         {tab === "skill" ? (
           <div className="sp-grid">
             <div className="sp-copy">
-              <h3>drop in an agent skill</h3>
+              <h3>copy the skill prompt</h3>
               <p>
-                An open skill repo. Add it to any agent that speaks skills and it learns the safe
-                migration workflow — check coverage, dry-run, never write blind.
+                Paste the skill and route into your agent. It checks what the source can export,
+                what the destination can import, and where the API boundary forces a manual rebuild.
               </p>
               <ul className="sp-feats">
-                <li>checks what can &amp; can&apos;t migrate first</li>
-                <li>dry-runs before any write</li>
-                <li>flags reputation &amp; analytics as manual</li>
+                <li>checks source export and destination import coverage</li>
+                <li>dry-runs before any destination write</li>
+                <li>flags reputation, analytics, and API gaps as manual</li>
               </ul>
             </div>
             <div className="sp-term">
@@ -184,25 +193,25 @@ export function RunSwitcher() {
                 <span className="tb-dot r" />
                 <span className="tb-dot y" />
                 <span className="tb-dot g" />
-                <span className="tb-title">install the skill</span>
-                <CopyCommand command={SKILL_INSTALL} />
+                <span className="tb-title">skill + prompt</span>
+                <CopyCommand
+                  command={AGENT_PROMPT}
+                  label="copy skill + prompt"
+                  ariaLabel="Copy mailexodus skill prompt"
+                />
               </div>
               <div className="term-body">
                 <div className="term-line">
-                  <span className="pr">$ </span>
-                  <span className="cmd">npx skills add</span>{" "}
-                  <span className="vl">Sequenzy/mailexodus</span>
+                  <span className="cmd">Use the mailexodus skill.</span>
                 </div>
                 <div className="term-line">
-                  <span className="dim"># pulls the skill from the repo into your agent</span>
+                  <span className="dim">Route: Klaviyo → Mailchimp</span>
                 </div>
                 <div className="term-line">
-                  <span className="pr">$ </span>
-                  <span className="cmd">npx skills list</span>
+                  <span className="dim">Check source export + Mailchimp import support.</span>
                 </div>
                 <div className="term-line">
-                  <span className="ok">  ✓ mailexodus</span>
-                  <span className="dim"> — email platform migrations</span>
+                  <span className="warn">Do not write until the dry-run report is approved.</span>
                 </div>
               </div>
             </div>

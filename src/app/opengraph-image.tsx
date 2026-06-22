@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "mailexodus — leave your email platform, take the flows with you";
+export const alt = "mailexodus — agent playbooks for email platform migration";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -47,7 +47,7 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-0.03em" }}>
-            leave your email platform.
+            give your agent
           </div>
           <div
             style={{
@@ -58,13 +58,13 @@ export default function OpengraphImage() {
               letterSpacing: "-0.03em",
             }}
           >
-            <span>take the&nbsp;</span>
-            <span style={{ color: "#f3a83f" }}>flows</span>
-            <span>&nbsp;with you.</span>
+            <span>the&nbsp;</span>
+            <span style={{ color: "#f3a83f" }}>migration</span>
+            <span>&nbsp;playbook.</span>
           </div>
           <div style={{ marginTop: 26, fontSize: 30, color: "#9bb0ac", maxWidth: 900 }}>
-            Migrate contacts, segments, templates &amp; automations between email tools — over their
-            APIs. Not a checklist. A command.
+            Check source exports, destination imports, and manual-review gaps before your agent
+            writes anything.
           </div>
         </div>
 
@@ -80,12 +80,10 @@ export default function OpengraphImage() {
             fontSize: 27,
           }}
         >
-          <span style={{ color: "#63d8b2" }}>$</span>
-          <span style={{ color: "#f1ece2" }}>mailexodus migrate</span>
-          <span style={{ color: "#63d8b2" }}>--from</span>
-          <span style={{ color: "#f3a83f" }}>klaviyo</span>
-          <span style={{ color: "#63d8b2" }}>--to</span>
-          <span style={{ color: "#f3a83f" }}>sequenzy</span>
+          <span style={{ color: "#63d8b2" }}>agent</span>
+          <span style={{ color: "#f1ece2" }}>Use mailexodus skill:</span>
+          <span style={{ color: "#f3a83f" }}>Klaviyo → Mailchimp</span>
+          <span style={{ color: "#9bb0ac" }}>playbook</span>
         </div>
       </div>
     ),

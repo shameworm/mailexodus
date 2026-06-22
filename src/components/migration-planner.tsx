@@ -4,8 +4,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyCommand } from "@/components/landing-interactions";
 import { ProviderLogo } from "@/components/provider-logo";
+import { buildAgentPrompt } from "@/lib/agent-prompt";
 import { destinationPlatforms, getPlatform, sourcePlatforms } from "@/lib/migrations";
-import { canonicalGroups, getCoverageMatrix } from "@/lib/provider-coverage";
+import {
+  canonicalGroups,
+  getCoverageMatrix,
+  getDestinationCoverage,
+  getDestinationGroups,
+  getDestinationNeedsReview,
+} from "@/lib/provider-coverage";
 
 type GroupStatus = "ok" | "warn" | "bad";
 
@@ -125,12 +132,12 @@ export function MigrationPlanner({
   // (re)run the stream whenever the route changes or run is pressed
   useEffect(() => {
     if (prefersReducedMotion()) {
-      setStep(lines.length);
-      return;
+      const id = window.setTimeout(() => setStep(lines.length), 0);
+      return () => window.clearTimeout(id);
     }
 
-    setStep(0);
     let index = 0;
+    const resetId = window.setTimeout(() => setStep(0), 0);
     const id = window.setInterval(() => {
       index += 1;
       setStep(index);
@@ -139,7 +146,10 @@ export function MigrationPlanner({
       }
     }, 250);
 
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearTimeout(resetId);
+      window.clearInterval(id);
+    };
   }, [from, to, nonce, lines.length]);
 
   const canSwap = sources.some((platform) => platform.slug === to);
@@ -166,7 +176,7 @@ export function MigrationPlanner({
     if (nextFrom === from && nextTo === to) setNonce((value) => value + 1);
   }
 
-  const command = `npx mailexodus@latest guide --from ${fromPlatform.slug} --to ${toPlatform.slug}`;
+  const agentPrompt = buildAgentPrompt(fromPlatform, toPlatform);
 
   return (
     <div className="planner">
@@ -222,7 +232,7 @@ export function MigrationPlanner({
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
               <path d="M6 4l13 8-13 8V4Z" fill="currentColor" />
             </svg>
-            run dry-run
+            generate playbook
           </button>
         </div>
       </div>
@@ -238,7 +248,7 @@ export function MigrationPlanner({
                     <span className="ps-of">/{model.counts.total}</span>
                   </span>
                   <span className="ps-cap">
-                    object types move cleanly from <b>{fromPlatform.name}</b> into{" "}
+                    object types can be exported from <b>{fromPlatform.name}</b> and imported into{" "}
                     <b>{toPlatform.name}</b>
                   </span>
                 </div>
@@ -282,12 +292,20 @@ export function MigrationPlanner({
               <span className="v amber">{fromPlatform.mode}</span>
             </div>
             <div className="pm-row">
-              <span className="k">object types read</span>
+              <span className="k">source exports</span>
               <span className="v">{fromPlatform.supportedGroups.length}</span>
             </div>
             <div className="pm-row">
-              <span className="k">writes {toPlatform.name}</span>
-              <span className="v mint">live</span>
+              <span className="k">{toPlatform.name} imports</span>
+              <span className="v">{model.destination.canImport.length}</span>
+            </div>
+            <div className="pm-row">
+              <span className="k">destination gaps</span>
+              <span className={`v ${model.destination.cannotImport.length ? "amber" : "mint"}`}>
+                {model.destination.cannotImport.length
+                  ? model.destination.cannotImport.join(", ")
+                  : "none"}
+              </span>
             </div>
             <div className="pm-row">
               <span className="k">data leaves machine</span>
@@ -298,9 +316,15 @@ export function MigrationPlanner({
 
         <div className="planner-out">
           <div className="po-cmd">
-            <span className="prompt">$</span>
-            <code>{command}</code>
-            <CopyCommand command={command} />
+            <span className="prompt">agent</span>
+            <code>
+              Use mailexodus skill: {fromPlatform.name} → {toPlatform.name} playbook
+            </code>
+            <CopyCommand
+              command={agentPrompt}
+              label="copy skill + prompt"
+              ariaLabel={`Copy mailexodus skill prompt for ${fromPlatform.name} to ${toPlatform.name}`}
+            />
           </div>
 
           <div className="po-screen" aria-live="polite">
@@ -383,10 +407,12 @@ function ProviderPicker({
 
   useEffect(() => {
     if (open) {
-      setQuery("");
       const index = Math.max(0, filtered.findIndex((option) => option.slug === value));
-      setActive(index);
-      const id = window.setTimeout(() => inputRef.current?.focus(), 20);
+      const id = window.setTimeout(() => {
+        setQuery("");
+        setActive(index);
+        inputRef.current?.focus();
+      }, 20);
       return () => window.clearTimeout(id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -534,11 +560,11 @@ function describeGroup(name: string, reason: GroupReason, fromName: string, toNa
   const base = GROUP_DESC[name] ?? "";
   const note =
     reason === "ok"
-      ? `Moves cleanly from ${fromName} into ${toName}.`
+      ? `Can be exported from ${fromName} and imported into ${toName}.`
       : reason === "review"
-        ? `${fromName} exposes this, but review it before activating.`
+        ? `${fromName} and ${toName} expose this, but review the mapping before activating.`
         : reason === "dest"
-          ? `${toName} has no native ${name} — mailexodus remaps it, so review the result.`
+          ? `${fromName} exposes this, but ${toName}'s import API does not expose a clean ${name} write surface.`
           : `${fromName}'s API doesn't expose this — it can't be migrated.`;
   return `${base} ${note}`.trim();
 }
@@ -547,11 +573,13 @@ function buildModel(fromSlug: string, toSlug: string) {
   const fromPlatform = getPlatform(fromSlug) ?? sources[0];
   const toPlatform = getPlatform(toSlug) ?? destinations[0];
   const coverage = getCoverageMatrix(fromPlatform);
+  const destination = getDestinationCoverage(toPlatform);
   const reviewSet = new Set(
     coverage.needsReview.filter((item) => (canonicalGroups as readonly string[]).includes(item)),
   );
   const supported = new Set(fromPlatform.supportedGroups);
-  const destSupported = new Set(toPlatform.supportedGroups);
+  const destSupported = new Set(getDestinationGroups(toPlatform));
+  const destReviewSet = new Set(getDestinationNeedsReview(toPlatform));
 
   const groups = canonicalGroups.map((name) => {
     const sourceHas = supported.has(name);
@@ -562,10 +590,9 @@ function buildModel(fromSlug: string, toSlug: string) {
       status = "bad";
       reason = "source";
     } else if (!destHas) {
-      // source exposes it, but the destination has no native equivalent
-      status = "warn";
+      status = "bad";
       reason = "dest";
-    } else if (reviewSet.has(name)) {
+    } else if (reviewSet.has(name) || destReviewSet.has(name)) {
       status = "warn";
       reason = "review";
     } else {
@@ -579,20 +606,24 @@ function buildModel(fromSlug: string, toSlug: string) {
   const warn = groups.filter((group) => group.status === "warn").length;
   const bad = groups.filter((group) => group.status === "bad").length;
   const read = fromPlatform.supportedGroups.slice(0, 6).join(", ");
+  const imported = destination.canImport.slice(0, 6).join(", ");
 
   const lines = [
     `<span class="dim">→ connecting to ${fromPlatform.name} API…</span>  <span class="ok">authenticated ✓</span>`,
     `<span class="dim">→ reading source objects…</span>  <span class="ok">${fromPlatform.supportedGroups.length} types ✓</span>`,
     `   <span class="dim">${read}${fromPlatform.supportedGroups.length > 6 ? ", …" : ""}</span>`,
+    `<span class="dim">→ checking ${toPlatform.name} import surface…</span>  <span class="ok">${destination.canImport.length} types</span>${destination.needsReview.length ? `  <span class="warn">${destination.needsReview.length} review</span>` : ""}${destination.cannotImport.length ? `  <span class="bad">${destination.cannotImport.length} blocked</span>` : ""}`,
+    `   <span class="dim">${imported}${destination.canImport.length > 6 ? ", …" : ""}</span>`,
     `<span class="dim">→ normalizing to portable schema</span> <span class="vl">v0.1</span><span class="dim">…</span>  <span class="ok">done ✓</span>`,
-    `<span class="dim">→ rendering ${toPlatform.name} objects…</span>  <span class="ok">staged ✓</span>`,
+    `<span class="dim">→ rendering ${toPlatform.name} agent playbook…</span>  <span class="ok">staged ✓</span>`,
     `<span class="dim">→ 0 writes performed</span> <span class="dim">(dry-run)</span>`,
-    `<span class="head">migration report · ${fromPlatform.name} → ${toPlatform.name}</span>`,
+    `<span class="head">export + import report · ${fromPlatform.name} → ${toPlatform.name}</span>`,
   ];
 
   return {
     lines,
     groups,
     counts: { ok, warn, bad, total: groups.length },
+    destination,
   };
 }

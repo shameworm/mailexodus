@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Migration source not found" };
   }
 
-  const description = `Move contacts, segments, templates, and automations off ${platform.name} with mailexodus — a free, open-source CLI and MCP server with a live dry-run report of exactly what migrates.`;
+  const description = `Move contacts, segments, templates, and automations off ${platform.name} with mailexodus — a free, open-source skill, CLI, and MCP server that checks source exports, destination imports, and manual-review gaps.`;
 
   return {
     title: `Migrate from ${platform.name}`,

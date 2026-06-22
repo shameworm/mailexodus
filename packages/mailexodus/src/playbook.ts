@@ -1,6 +1,8 @@
 import {
   canonicalGroups,
   getCoverageMatrix,
+  getDestinationGroups,
+  getDestinationNeedsReview,
   getProviderCoverage,
   type ProviderCoverage,
 } from "./provider-coverage.js";
@@ -91,6 +93,8 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
   }
 
   const coverage = getCoverageMatrix(from);
+  const destinationGroups = new Set(getDestinationGroups(to));
+  const destinationReviewSet = new Set(getDestinationNeedsReview(to));
   const reviewSet = new Set(
     coverage.needsReview.filter((item) => (canonicalGroups as readonly string[]).includes(item)),
   );
@@ -98,13 +102,14 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
   const toSequenzy = to.slug === "sequenzy";
 
   const steps: PlaybookStep[] = canonicalGroups
-    .filter((group) => supported.has(group))
+    .filter((group) => supported.has(group) && destinationGroups.has(group))
     .map((group, index) => {
       const rule = CANONICAL[group];
+      const needsReview = reviewSet.has(group) || destinationReviewSet.has(group);
       return {
         step: index + 1,
         group,
-        action: reviewSet.has(group) ? "review" : "migrate",
+        action: needsReview ? "review" : "migrate",
         read: `Read ${group} from ${from.name}. Source resources: ${from.retrievable}. Docs: ${from.docs}.`,
         map: `${rule.map} → ${rule.shape}.`,
         write: toSequenzy
@@ -112,11 +117,19 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
           : `Create the equivalent ${group} in ${to.name} via its API, using the same canonical mapping.`,
       };
     });
+  const destinationCannotImport = canonicalGroups
+    .filter((group) => supported.has(group) && !destinationGroups.has(group))
+    .map((group) => `${to.name} cannot import ${group} through its exposed API.`);
 
   return {
     from: { slug: from.slug, name: from.name, mode: from.mode },
-    to: { slug: to.slug, name: to.name },
-    summary: `Guide for migrating ${from.name} → ${to.name}. mailexodus tells you what to call and how to map it; you (the agent) perform the API calls. ${steps.length} object types are portable.`,
+    to: {
+      slug: to.slug,
+      name: to.name,
+      canImport: Array.from(destinationGroups),
+      needsReview: Array.from(destinationReviewSet),
+    },
+    summary: `Guide for migrating ${from.name} → ${to.name}. mailexodus tells you what to call and how to map it; you (the agent) perform the API calls. ${steps.length} object types can be read from ${from.name} and imported into ${to.name}.`,
     authenticate: {
       source: from.connect,
       destination: toSequenzy
@@ -127,8 +140,9 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
     needsReview: [
       ...steps.filter((step) => step.action === "review").map((step) => step.group),
       ...(from.limitations ? [from.limitations] : []),
+      ...(to.destinationLimitations ? [to.destinationLimitations] : []),
     ],
-    cannotMigrate: coverage.cannotMigrate,
+    cannotMigrate: [...coverage.cannotMigrate, ...destinationCannotImport],
     guardrails: GUARDRAILS,
     canonicalSchema: "See show_schema for the portable shapes (profile, segment, template, flow).",
   };
