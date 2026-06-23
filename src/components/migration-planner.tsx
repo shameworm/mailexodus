@@ -97,9 +97,9 @@ export function MigrationPlanner({
         meta: platform.category,
         group: platform.category,
       }));
-    // Sequenzy pinned first (plain, not featured) — but never alongside to=sequenzy.
+    // Sequenzy pinned first (plain, not featured) when it is not already present.
     const seq = getPlatform("sequenzy");
-    if (to !== "sequenzy" && seq) {
+    if (to !== "sequenzy" && seq && !list.some((item) => item.slug === "sequenzy")) {
       list.unshift({ slug: "sequenzy", name: "Sequenzy", meta: seq.category, group: seq.category });
     }
     return list;
@@ -195,7 +195,7 @@ export function MigrationPlanner({
             onClick={swap}
             disabled={!canSwap}
             aria-label="Swap source and destination"
-            title={canSwap ? "Swap source and destination" : "Sequenzy is a write-only destination"}
+            title={canSwap ? "Swap source and destination" : "This destination is not available as a concrete source"}
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path

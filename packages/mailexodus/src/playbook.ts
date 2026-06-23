@@ -66,7 +66,7 @@ const CANONICAL: Record<string, CanonicalRule> = {
     shape: 'MigrationCanonicalContentItem (type: "automation_email")',
     map: "Preserve the parent workflow id/name (parentExternalId / parentName) and put step timing + conditions in metadata. When the provider exposes only summaries, keep them as inventory — do not claim full recreation.",
     sequenzyWrite:
-      "create_sequence, then add steps with insert_sequence_step mirroring timing. Leave it disabled and review branch logic before enabling.",
+      "use Sequenzy MCP create_sequence or insert_sequence_step with delay/delayMs for timed steps, leave it as draft, and review branch logic before enabling.",
   },
 };
 
@@ -107,8 +107,13 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
     .filter((group) => supported.has(group) && destinationGroups.has(group))
     .map((group, index) => {
       const rule = CANONICAL[group];
-      const needsReview = reviewSet.has(group) || destinationReviewSet.has(group);
       const objectReference = findObjectReference(routeReference, group);
+      const needsReview =
+        reviewSet.has(group) ||
+        destinationReviewSet.has(group) ||
+        objectReference?.support === "review" ||
+        objectReference?.source.read.length === 0 ||
+        objectReference?.destination.write.length === 0;
       return {
         step: index + 1,
         group,
@@ -136,7 +141,7 @@ export function buildPlaybook(fromSlug: string | undefined, toSlug: string | und
       canImport: Array.from(destinationGroups),
       needsReview: Array.from(destinationReviewSet),
     },
-    summary: `Guide for migrating ${from.name} → ${to.name}. mailexodus tells you what to call and how to map it; you (the agent) perform the API calls. ${steps.length} object types can be read from ${from.name} and imported into ${to.name}.`,
+    summary: `Guide for migrating ${from.name} → ${to.name}. mailexodus tells you what to call and how to map it; you (the agent) perform the API calls. ${steps.length} object types can be staged from ${from.name} toward ${to.name}; review-marked steps are not clean migrations.`,
     authenticate: {
       source: from.connect,
       destination: toSequenzy

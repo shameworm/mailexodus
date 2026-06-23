@@ -32,6 +32,7 @@ node packages/mailexodus/bin/mailexodus.js coverage
 node packages/mailexodus/bin/mailexodus.js info klaviyo
 node packages/mailexodus/bin/mailexodus.js reference --from klaviyo --to mailchimp
 node packages/mailexodus/bin/mailexodus.js migrate --from klaviyo --to sequenzy --dry-run
+node packages/mailexodus/bin/mailexodus.js dry-run --from klaviyo --to sequenzy
 ```
 
 It exposes:

@@ -1,7 +1,9 @@
 type ProviderCoverage = {
   slug: string;
   name: string;
+  mode?: string;
   supportedGroups: string[];
+  sourceNeedsReview?: string[];
   destinationGroups?: string[];
   destinationNeedsReview?: string[];
   docs: string;
@@ -72,6 +74,7 @@ export type RouteReference = {
 const KLAVIYO_API = "https://developers.klaviyo.com/en/reference";
 const MAILCHIMP_API = "https://mailchimp.com/developer/marketing/api";
 const VERIFIED = "2026-06-22";
+const DEFAULT_PARTIAL_REVIEW_GROUPS = ["campaigns", "templates", "automations", "segments", "suppressions"];
 
 function endpoint(
   method: EndpointReference["method"],
@@ -186,7 +189,6 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
       suppressions: ["GET /v3/smtp/blockedContacts", "GET /v3/contacts"],
       campaigns: ["GET /v3/emailCampaigns"],
       templates: ["GET /v3/smtp/templates"],
-      automations: ["GET /v3/marketing/automation/workflows"],
     },
     write: {
       subscribers: ["POST /v3/contacts", "PUT /v3/contacts/{identifier}"],
@@ -196,7 +198,6 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
       suppressions: ["POST /v3/smtp/blockedContacts"],
       campaigns: ["POST /v3/emailCampaigns"],
       templates: ["POST /v3/smtp/templates"],
-      automations: ["POST /v3/marketing/automation/workflows"],
     },
   },
   buttondown: {
@@ -448,7 +449,7 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
   },
   klaviyo: {
     sourceAuth: [
-      "Use a Klaviyo private API key with profiles:read, lists:read, segments:read, tags:read, campaigns:read, templates:read, and flows:read.",
+      "Use a Klaviyo private API key with profiles:read, lists:read, segments:read, campaigns:read, templates:read, and flows:read.",
       "Send Authorization: Klaviyo-API-Key <key> plus a current revision header.",
     ],
     destinationAuth: [
@@ -477,7 +478,15 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
       automations: ["POST https://a.klaviyo.com/api/flows"],
     },
     notes: {
-      automations: ["Flow writes require careful review; keep imported flows disabled until branch logic and message content are checked."],
+      campaigns: [
+        "Campaign writes require Klaviyo-specific audience/message/template relationship mapping; generic draft shells are review-only until that mapping is explicit.",
+      ],
+      templates: [
+        "Template migration requires portable HTML/text. Preserve Klaviyo editor definitions as metadata and review/rebuild native blocks before writing.",
+      ],
+      automations: [
+        "Flow writes require encoded definition, temporary IDs, action/message relationships, and disabled-state handling; generic automation payloads are not safe.",
+      ],
     },
   },
   loops: {
@@ -485,16 +494,23 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
     read: {
       subscribers: ["GET /v1/contacts/find"],
       lists: ["GET /v1/lists"],
+      segments: ["GET /v1/audience-segments?perPage=10"],
       "custom fields": ["GET /v1/contacts/properties"],
-      campaigns: ["GET /v1/campaigns"],
-      templates: ["GET /v1/transactional"],
+      campaigns: ["GET /v1/campaigns?perPage=10"],
+      templates: ["GET /v1/transactional-emails?perPage=10"],
     },
     write: {
       subscribers: ["POST /v1/contacts/create", "PUT /v1/contacts/update"],
-      lists: ["POST /v1/lists"],
       "custom fields": ["PUT /v1/contacts/update"],
       campaigns: ["POST /v1/campaigns"],
-      templates: ["POST /v1/transactional"],
+      templates: ["POST /v1/transactional-emails"],
+    },
+    notes: {
+      subscribers: ["Find Contact requires email or userId and is not a full subscriber export endpoint."],
+      lists: ["Mailing list inventory is readable, but live validation returned 405 for POST /v1/lists; do not claim list creation/import until a supported write route is confirmed."],
+      segments: ["Audience segment listing is useful for inventory; review filter parity before recreating in another platform."],
+      campaigns: ["Loops content API endpoints are beta; create drafts and review before activation."],
+      templates: ["Loops transactional email endpoints are beta; review LMX/content parity before activation."],
     },
   },
   mailchimp: {
@@ -521,6 +537,9 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
       templates: ["POST /templates"],
     },
     notes: {
+      templates: [
+        "Template create accepts Classic HTML templates. Provider-native block definitions must be rendered or rebuilt before writing.",
+      ],
       automations: ["Mailchimp can trigger an existing Customer Journey step, but it does not expose full journey graph import."],
     },
   },
@@ -804,15 +823,14 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
   sequenzy: {
     docs: ["Sequenzy API and workspace operations"],
     read: {
-      subscribers: ["GET /api/subscribers"],
-      lists: ["GET /api/lists"],
-      tags: ["GET /api/tags"],
-      segments: ["GET /api/segments"],
-      "custom fields": ["GET /api/subscribers"],
-      suppressions: ["GET /api/suppressions"],
-      campaigns: ["GET /api/campaigns"],
-      templates: ["GET /api/templates"],
-      automations: ["GET /api/sequences"],
+      subscribers: ["GET /api/v1/subscribers"],
+      lists: ["GET /api/v1/lists"],
+      tags: ["GET /api/v1/tags"],
+      segments: ["GET /api/v1/segments"],
+      "custom fields": ["GET /api/v1/subscribers"],
+      campaigns: ["GET /api/v1/campaigns"],
+      templates: ["GET /api/v1/templates"],
+      automations: ["GET /api/v1/sequences"],
     },
     write: {
       subscribers: ["POST add_subscriber", "PATCH update_subscriber"],
@@ -824,6 +842,12 @@ const providerEndpointTemplates: Record<string, ProviderEndpointTemplate> = {
       campaigns: ["POST create_campaign"],
       templates: ["POST create_template"],
       automations: ["POST create_sequence", "POST insert_sequence_step"],
+    },
+    notes: {
+      suppressions: ["No standalone suppression export route is registered; use subscriber status only after review."],
+      automations: [
+        "Use Sequenzy MCP create_sequence or insert_sequence_step for sequence writes; raw REST sequence creation does not preserve delays. Keep sequences in draft and review branch logic before activation.",
+      ],
     },
   },
 };
@@ -861,6 +885,18 @@ function providerAuth(provider: ProviderCoverage, mode: "source" | "destination"
   return mode === "source"
     ? [...(template?.sourceAuth ?? []), provider.connect]
     : [...(template?.destinationAuth ?? []), provider.connect];
+}
+
+function sourceReviewGroups(provider: ProviderCoverage): Set<string> {
+  const review = new Set(provider.sourceNeedsReview ?? []);
+
+  if (provider.mode === "Partial automated adapter") {
+    for (const group of DEFAULT_PARTIAL_REVIEW_GROUPS) {
+      review.add(group);
+    }
+  }
+
+  return review;
 }
 
 const klaviyoRead = {
@@ -1034,7 +1070,7 @@ const klaviyoToMailchimp: RouteReference = {
   to: "mailchimp",
   lastVerified: VERIFIED,
   sourceAuth: [
-    "Create a Klaviyo private API key with profiles:read, lists:read, segments:read, tags:read, campaigns:read, templates:read, and flows:read.",
+    "Create a Klaviyo private API key with profiles:read, lists:read, segments:read, campaigns:read, templates:read, and flows:read.",
     "Send Authorization: Klaviyo-API-Key <key>, accept: application/vnd.api+json, and a current revision header.",
   ],
   destinationAuth: [
@@ -1114,28 +1150,6 @@ const klaviyoToMailchimp: RouteReference = {
         "List membership -> interest membership, segment membership, or audience membership depending on chosen strategy.",
       ],
       review: ["Ask the user whether Mailchimp should use one audience with interests/tags or multiple audiences."],
-    },
-    {
-      group: "tags",
-      support: "migrate",
-      decision: "Read Klaviyo tags and apply them as Mailchimp member tags where they describe contacts.",
-      source: {
-        provider: "Klaviyo",
-        objects: ["tags", "tag relationships"],
-        read: [klaviyoRead.tags],
-        notes: ["Klaviyo tags can label non-contact objects too. Only contact-relevant tags should become member tags."],
-      },
-      destination: {
-        provider: "Mailchimp",
-        objects: ["member tags"],
-        write: [mailchimpWrite.tags],
-        notes: ["Mailchimp tags are applied per audience member."],
-      },
-      mapping: [
-        "Klaviyo tag.name -> Mailchimp tag name.",
-        "Only tags with profile/list/segment contact meaning should be applied to audience members.",
-      ],
-      review: ["Review campaign/template/flow organizational tags before applying them to people."],
     },
     {
       group: "segments",
@@ -1299,18 +1313,23 @@ export function buildRouteReference(from: ProviderCoverage, to: ProviderCoverage
 
   const importable = new Set(to.destinationGroups ?? to.supportedGroups);
   const review = new Set(to.destinationNeedsReview ?? []);
+  const sourceReview = sourceReviewGroups(from);
   const objectReferences = canonicalGroups
     .filter((group) => from.supportedGroups.includes(group) && importable.has(group))
     .map((group): ObjectMigrationReference => {
       const sourceRead = operationEndpoints(from, group, "read");
       const destinationWrite = operationEndpoints(to, group, "write");
       const hasEndpointGap = sourceRead.length === 0 || destinationWrite.length === 0;
+      const needsSourceReview = sourceReview.has(group);
+      const needsDestinationReview = review.has(group);
 
       return {
         group,
-        support: review.has(group) || hasEndpointGap ? "review" : "migrate",
+        support: needsSourceReview || needsDestinationReview || hasEndpointGap ? "review" : "migrate",
         decision: hasEndpointGap
           ? `${from.name} and ${to.name} coverage allows ${group}, but one side needs endpoint verification before writes.`
+          : needsSourceReview || needsDestinationReview
+            ? `${from.name} and ${to.name} expose ${group}, but this route requires review before writes or activation.`
           : `${from.name} exposes ${group}; ${to.name} exposes destination endpoints for ${group}.`,
         source: {
           provider: from.name,
@@ -1332,7 +1351,8 @@ export function buildRouteReference(from: ProviderCoverage, to: ProviderCoverage
         },
         mapping: [from.mapping, to.mapping],
         review: [
-          ...(review.has(group) ? [`Review ${group} before activation in ${to.name}.`] : []),
+          ...(needsSourceReview ? [`Review ${group} exported from ${from.name}; this source coverage is partial or permission-dependent.`] : []),
+          ...(needsDestinationReview ? [`Review ${group} before activation in ${to.name}.`] : []),
           ...(hasEndpointGap ? [`Endpoint coverage for ${group} is incomplete; do not execute writes until confirmed.`] : []),
         ],
       };

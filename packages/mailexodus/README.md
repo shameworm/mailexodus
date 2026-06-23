@@ -17,6 +17,7 @@ npx mailexodus@latest info klaviyo
 npx mailexodus@latest plan --from klaviyo --to mailchimp
 npx mailexodus@latest reference --from klaviyo --to mailchimp
 npx mailexodus@latest guide --from klaviyo --to mailchimp
+npx mailexodus@latest dry-run --from klaviyo --to mailchimp
 ```
 
 ## CLI
@@ -28,6 +29,8 @@ npx mailexodus@latest guide --from klaviyo --to mailchimp
 - `mailexodus plan --from klaviyo --to mailchimp` returns migration stages, destination import checks, and manual review risks.
 - `mailexodus reference --from klaviyo --to mailchimp` returns endpoint-level route detail: API paths, scopes, docs, mappings, review items, and blocked objects.
 - `mailexodus guide --from klaviyo --to mailchimp` returns the full read -> map -> write agent playbook, including `routeReference`.
+- `mailexodus dry-run --from klaviyo --to mailchimp` returns a no-write dry-run manifest.
+- `mailexodus migrate --from klaviyo --to mailchimp --dry-run` is equivalent to `dry-run`.
 
 The CLI never writes provider data. Use `coverage` or `info` before planning because
 each source provider exposes a different mix of subscribers, lists, tags, segments,

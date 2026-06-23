@@ -27,12 +27,12 @@ export const platforms: Platform[] = providerCoverage.map((provider) => ({
   quirks: [provider.limitations],
 }));
 
-export const sourcePlatforms = platforms.filter((platform) => platform.slug !== "sequenzy");
+export const sourcePlatforms = platforms.filter((platform) => platform.slug !== "other");
 export const destinationPlatforms = platforms.filter((platform) => platform.slug !== "other");
 
 // Single-dimension page sets. "other" has no concrete coverage and is excluded.
-// Sequenzy is the live write target shown only inside the interactive planner,
-// never as its own marketing page, so it is excluded from both sets.
+// Sequenzy is still excluded from generated marketing pages, but it can be used
+// as a source inside the interactive planner and API tools.
 export const fromPlatforms = platforms.filter(
   (platform) => platform.slug !== "sequenzy" && platform.slug !== "other",
 );

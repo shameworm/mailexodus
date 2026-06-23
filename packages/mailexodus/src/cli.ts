@@ -2,6 +2,7 @@
 import {
   buildPlaybook,
   buildRouteReference,
+  dryRunMigration,
   getCoverageOverview,
   getProviderInfo,
   listAdapters,
@@ -35,12 +36,24 @@ try {
     const from = getProviderInfo(requiredProvider(route.from));
     const to = getProviderInfo(requiredProvider(route.to));
     printJson(buildRouteReference(from, to));
-  } else if (command === "guide" || command === "migrate") {
+  } else if (command === "dry-run" || command === "dry_run") {
+    printJson(dryRunMigration(requiredRoute(options)));
+  } else if (command === "guide") {
     const route = requiredRoute(options);
     printJson({
       ...buildPlaybook(route.from, route.to),
       note: "mailexodus guides the migration; your agent performs the API calls. This CLI never writes provider data.",
     });
+  } else if (command === "migrate") {
+    const route = requiredRoute(options);
+    if (options.dryRun) {
+      printJson(dryRunMigration(route));
+    } else {
+      printJson({
+        ...buildPlaybook(route.from, route.to),
+        note: "mailexodus guides the migration; your agent performs the API calls. This CLI never writes provider data. Pass --dry-run for a dry-run manifest.",
+      });
+    }
   } else {
     printHelp();
     process.exit(command === "help" || command === "--help" || command === "-h" ? 0 : 1);
@@ -107,7 +120,8 @@ Usage:
   mailexodus plan --from klaviyo --to sequenzy         high-level migration stages
   mailexodus reference --from klaviyo --to mailchimp   route endpoint reference
   mailexodus guide --from klaviyo --to sequenzy        full step-by-step agent playbook
-  mailexodus migrate --from klaviyo --to sequenzy      alias for guide
+  mailexodus dry-run --from klaviyo --to sequenzy      safe dry-run manifest, no writes
+  mailexodus migrate --from klaviyo --to sequenzy      alias for guide unless --dry-run is passed
 
 MCP:
   mailexodus-mcp                                       same tools over MCP (stdio)

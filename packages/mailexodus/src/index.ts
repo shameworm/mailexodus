@@ -29,7 +29,7 @@ export const adapters: Record<string, Adapter> = Object.fromEntries(
   providerCoverage.map((provider) => [
     provider.slug,
     {
-      read: provider.slug !== "sequenzy",
+      read: provider.slug !== "other",
       write: provider.slug !== "other",
       notes: [provider.mode, ...provider.supportedGroups],
     },
@@ -43,7 +43,7 @@ export function listAdapters() {
     mode: provider.mode,
     supportedGroups: provider.supportedGroups,
     destinationGroups: getDestinationGroups(provider),
-    read: provider.slug !== "sequenzy",
+    read: provider.slug !== "other",
     write: provider.slug !== "other",
   }));
 }
@@ -128,16 +128,21 @@ export function dryRunMigration(input: RouteInput) {
   const manifest = createEmptyManifest({ from: plan.from, to: plan.to });
   const destinationGroups = new Set(plan.destination.canImport);
   const destinationReview = new Set(plan.destination.needsReview);
+  const routeReview = new Set(
+    plan.routeReference.objectReferences
+      .filter((object) => object.support !== "migrate")
+      .map((object) => object.group),
+  );
 
   manifest.report.moved = plan.source.coverage.canMigrate
-    .filter((group) => destinationGroups.has(group) && !destinationReview.has(group))
+    .filter((group) => destinationGroups.has(group) && !destinationReview.has(group) && !routeReview.has(group))
     .map((group) => `${group}: planned`);
-  manifest.report.partial = [
-    ...plan.source.coverage.needsReview,
+  manifest.report.partial = Array.from(new Set([
+    ...plan.source.coverage.needsReview.filter((group) => destinationGroups.has(group)),
     ...plan.source.coverage.canMigrate.filter(
-      (group) => destinationGroups.has(group) && destinationReview.has(group),
+      (group) => destinationGroups.has(group) && (destinationReview.has(group) || routeReview.has(group)),
     ),
-  ];
+  ]));
   manifest.report.skipped = [
     ...plan.source.coverage.cannotMigrate,
     ...plan.source.coverage.canMigrate

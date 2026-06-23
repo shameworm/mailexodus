@@ -43,7 +43,7 @@ export function listAdapters() {
     mode: provider.mode,
     supportedGroups: provider.supportedGroups,
     destinationGroups: getDestinationGroups(provider),
-    read: provider.slug !== "sequenzy",
+    read: provider.slug !== "other",
     write: provider.slug !== "other",
   }));
 }
@@ -107,13 +107,20 @@ export function dryRunMigration(input: Route) {
   const coverage = plan.source.coverage;
   const destinationGroups = new Set(plan.destination.canImport);
   const destinationReview = new Set(plan.destination.needsReview);
-  const moved = coverage.canMigrate.filter(
-    (group) => destinationGroups.has(group) && !destinationReview.has(group),
+  const routeReview = new Set(
+    plan.routeReference.objectReferences
+      .filter((object) => object.support !== "migrate")
+      .map((object) => object.group),
   );
-  const partial = [
-    ...coverage.needsReview,
-    ...coverage.canMigrate.filter((group) => destinationGroups.has(group) && destinationReview.has(group)),
-  ];
+  const moved = coverage.canMigrate.filter(
+    (group) => destinationGroups.has(group) && !destinationReview.has(group) && !routeReview.has(group),
+  );
+  const partial = Array.from(new Set([
+    ...coverage.needsReview.filter((group) => destinationGroups.has(group)),
+    ...coverage.canMigrate.filter(
+      (group) => destinationGroups.has(group) && (destinationReview.has(group) || routeReview.has(group)),
+    ),
+  ]));
   const skipped = [
     ...coverage.cannotMigrate,
     ...coverage.canMigrate
@@ -185,7 +192,7 @@ const CANONICAL: Record<string, { shape: string; map: string; sequenzyWrite: str
     shape: 'MigrationCanonicalContentItem (type: "automation_email")',
     map: "Preserve parent workflow id/name; step timing + conditions → metadata. Inventory-only when the provider exposes summaries.",
     sequenzyWrite:
-      "create_sequence then add steps with insert_sequence_step mirroring timing. Leave disabled; review branch logic first.",
+      "use Sequenzy MCP create_sequence or insert_sequence_step with delay/delayMs for timed steps, leave it as draft, and review branch logic before enabling.",
   },
 };
 
@@ -217,8 +224,13 @@ export function buildPlaybook(input: Route) {
     .filter((group) => supported.has(group) && destinationGroups.has(group))
     .map((group, index) => {
       const rule = CANONICAL[group];
-      const needsReview = reviewSet.has(group) || destinationReviewSet.has(group);
       const objectReference = findObjectReference(routeReference, group);
+      const needsReview =
+        reviewSet.has(group) ||
+        destinationReviewSet.has(group) ||
+        objectReference?.support === "review" ||
+        objectReference?.source.read.length === 0 ||
+        objectReference?.destination.write.length === 0;
       return {
         step: index + 1,
         group,
@@ -246,7 +258,7 @@ export function buildPlaybook(input: Route) {
       canImport: Array.from(destinationGroups),
       needsReview: Array.from(destinationReviewSet),
     },
-    summary: `Guide for migrating ${from.name} → ${to.name}. mailexodus tells you what to call and how to map it; you (the agent) perform the API calls. ${steps.length} object types can be read from ${from.name} and imported into ${to.name}.`,
+    summary: `Guide for migrating ${from.name} → ${to.name}. mailexodus tells you what to call and how to map it; you (the agent) perform the API calls. ${steps.length} object types can be staged from ${from.name} toward ${to.name}; review-marked steps are not clean migrations.`,
     authenticate: {
       source: from.connect,
       destination: toSequenzy

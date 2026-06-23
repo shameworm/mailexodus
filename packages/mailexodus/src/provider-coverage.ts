@@ -6,6 +6,7 @@ export type ProviderCoverage = {
   mode: ProviderMode;
   category: "automation" | "commerce" | "crm" | "email" | "newsletter" | "transactional";
   supportedGroups: string[];
+  sourceNeedsReview?: string[];
   destinationGroups?: string[];
   destinationNeedsReview?: string[];
   destinationLimitations?: string;
@@ -132,15 +133,18 @@ export const providerCoverage = [
       "custom fields",
       "suppressions",
       "campaigns",
-      "templates",
-      "automations"
+      "templates"
+    ],
+    "sourceNeedsReview": [
+      "campaigns",
+      "templates"
     ],
     "docs": "Brevo API (https://developers.brevo.com/)",
-    "connect": "In Brevo, open SMTP & API, API keys, then create or copy a v3 API key with read access to contacts, lists, campaigns, templates, and automations",
-    "retrievable": "contacts; lists; segments; custom fields; suppressions; campaigns; templates; automations",
-    "mapping": "Contacts map to subscribers with attributes. Lists and filters map to lists or segments. Campaigns, templates, and automation email content map to content items",
-    "limitations": "Automation detail can be partial depending on Brevo plan",
-    "bestFor": "Brevo teams with subscriber data, campaigns, and automation branches that need a migration report before rebuild."
+    "connect": "In Brevo, open SMTP & API, API keys, then create or copy a v3 API key with read access to contacts, lists, campaigns, and templates",
+    "retrievable": "contacts; lists; segments; custom fields; suppressions; campaigns; templates",
+    "mapping": "Contacts map to subscribers with attributes. Lists and filters map to lists or segments. Campaigns and templates map to content items",
+    "limitations": "Campaign/template HTML is exposed, but full email document rendering can differ inside destination editors; visual preview review is required. Automation workflow export is not verified through the registered Brevo API route; rebuild automations manually until a supported workflow export surface is confirmed",
+    "bestFor": "Brevo teams with subscriber data, campaigns, and templates that need a migration report before rebuild."
   },
   {
     "slug": "buttondown",
@@ -417,30 +421,58 @@ export const providerCoverage = [
       "templates",
       "automations"
     ],
+    "sourceNeedsReview": [
+      "campaigns",
+      "templates",
+      "automations"
+    ],
+    "destinationNeedsReview": [
+      "campaigns",
+      "templates",
+      "automations"
+    ],
     "docs": "Klaviyo API (https://developers.klaviyo.com/en/reference/api_overview)",
     "connect": "In Klaviyo, create a private API key with read access to profiles, lists, segments, campaigns, templates, flows, and suppressions",
     "retrievable": "profiles; lists; segments; custom properties; suppressions; campaigns; templates; flows",
     "mapping": "Profiles map to subscribers. Lists and segments map to their matching destination objects. Profile properties map to custom attributes. Campaigns, templates, and flow emails map to content items",
-    "limitations": "Flow logic may need manual review before activation",
+    "limitations": "Klaviyo campaign and template migration is safe only when portable HTML/text is available; native editor definitions and campaign message/template relationships may need rendering or rebuild. Campaign writes require Klaviyo-specific audience, message, and template relationship mapping. Flow writes require encoded definition/step mapping and must stay review-only until that shape is explicit.",
     "bestFor": "Klaviyo teams with subscriber data, campaigns, and automation branches that need a migration report before rebuild."
   },
   {
     "slug": "loops",
     "name": "Loops",
-    "mode": "Automated adapter",
+    "mode": "Partial automated adapter",
     "category": "email",
     "supportedGroups": [
       "lists",
+      "segments",
+      "custom fields",
+      "campaigns",
+      "templates"
+    ],
+    "sourceNeedsReview": [
+      "segments",
+      "custom fields",
+      "campaigns",
+      "templates"
+    ],
+    "destinationGroups": [
+      "subscribers",
+      "custom fields",
+      "campaigns",
+      "templates"
+    ],
+    "destinationNeedsReview": [
       "custom fields",
       "campaigns",
       "templates"
     ],
     "docs": "Loops API (https://loops.so/docs/api-reference)",
-    "connect": "In Loops, open Settings, API, then paste an API key with read access to mailing lists, contact properties, campaigns, and transactional templates",
-    "retrievable": "lists; custom fields; campaigns; transactional templates",
-    "mapping": "Loops contacts are imported through list and property coverage. Campaigns map to campaigns. Transactional templates map to templates",
-    "limitations": "Subscriber discovery is limited by the available Loops API surfaces",
-    "bestFor": "Loops email teams moving subscribers, lists, segments, templates, and campaigns into a cleaner operating model."
+    "connect": "In Loops, open Settings, API, then paste an API key with read access to mailing lists, audience segments, contact properties, campaigns, and transactional templates",
+    "retrievable": "lists; audience segments; custom fields; campaigns; transactional templates",
+    "mapping": "Mailing lists map to lists. Audience segments map to segment inventory for review. Contact properties map to custom fields. Campaigns map to campaigns. Transactional templates map to templates",
+    "limitations": "Loops contact lookup requires an email or userId and is not a full subscriber export. Mailing list creation is not verified through the live API surface; content and workflow APIs can be beta or permission-dependent, so campaigns, templates, and segments require review before writes",
+    "bestFor": "Loops email teams moving lists, segments, templates, and campaigns into a cleaner operating model."
   },
   {
     "slug": "mailchimp",
@@ -458,6 +490,10 @@ export const providerCoverage = [
       "templates",
       "automations"
     ],
+    "sourceNeedsReview": [
+      "campaigns",
+      "automations"
+    ],
     "destinationGroups": [
       "subscribers",
       "lists",
@@ -470,9 +506,10 @@ export const providerCoverage = [
     ],
     "destinationNeedsReview": [
       "segments",
-      "suppressions"
+      "suppressions",
+      "templates"
     ],
-    "destinationLimitations": "Mailchimp can receive audiences, members, merge fields, tags, suppression state, campaigns, and templates through its API. Full Customer Journey and automation graph import is not exposed as a clean write surface, and segment rules should be reviewed before activation.",
+    "destinationLimitations": "Mailchimp can receive audiences, members, merge fields, tags, suppression state, campaigns, and Classic templates through its API. Template writes require normalized HTML and may reject provider-native blocks or definitions. Full Customer Journey and automation graph import is not exposed as a clean write surface, and segment rules should be reviewed before activation.",
     "docs": "Mailchimp Marketing API (https://mailchimp.com/developer/marketing/api/)",
     "connect": "In Mailchimp, open Profile, Extras, API keys, then create or copy an API key with access to audiences, campaigns, templates, and automations",
     "retrievable": "members; audiences; tags; segments; merge fields; suppressions; campaigns; templates; customer journeys",
@@ -511,11 +548,19 @@ export const providerCoverage = [
       "campaigns",
       "automations"
     ],
+    "sourceNeedsReview": [
+      "campaigns",
+      "automations"
+    ],
+    "destinationNeedsReview": [
+      "suppressions",
+      "automations"
+    ],
     "docs": "MailerLite API (https://developers.mailerlite.com/docs)",
     "connect": "In MailerLite, open Integrations, API, then create or copy a token with read access to subscribers, groups, segments, fields, campaigns, automations, and suppressions",
     "retrievable": "subscribers; groups; segments; fields; suppressions; campaigns; automations",
     "mapping": "Groups map to lists. Segments map to segments. Fields map to custom attributes. Campaigns and automation emails map to content items",
-    "limitations": "Automation details may need review before enabling imported sequences",
+    "limitations": "Campaign records may expose metadata and preview URLs without a portable HTML body; do not treat campaign content as clean unless direct HTML is available. Automation details may need review before enabling imported sequences",
     "bestFor": "MailerLite teams with subscriber data, campaigns, and automation branches that need a migration report before rebuild."
   },
   {
@@ -802,16 +847,30 @@ export const providerCoverage = [
       "tags",
       "segments",
       "custom fields",
+      "campaigns",
+      "templates",
+      "automations"
+    ],
+    "destinationGroups": [
+      "subscribers",
+      "lists",
+      "tags",
+      "segments",
+      "custom fields",
       "suppressions",
       "campaigns",
       "templates",
+      "automations"
+    ],
+    "destinationNeedsReview": [
+      "suppressions",
       "automations"
     ],
     "docs": "Sequenzy API and workspace operations",
     "connect": "Use Sequenzy API credentials or workspace connection once destination writes are enabled.",
     "retrievable": "campaigns; sequences; subscribers; lists; tags; segments; custom fields; inbox and agent workflow metadata",
     "mapping": "mailexodus renders normalized provider data into destination subscribers, lists, segments, campaigns, sequences, and review notes.",
-    "limitations": "Use a specialist transactional provider when raw infrastructure sending matters more than lifecycle operations.",
+    "limitations": "Standalone suppression export is not exposed through the registered Sequenzy API route; suppression state should be derived from subscriber status when available and reviewed before any send. External automations can be staged as draft Sequenzy sequences through Sequenzy MCP create_sequence/insert_sequence_step; raw REST sequence creation is email-only and does not preserve delays. Branch logic, delays, and activation must stay review-only.",
     "bestFor": "Teams that want campaigns, sequences, subscriber operations, and structured email workflows in one place."
   }
 ] as const satisfies readonly ProviderCoverage[];
@@ -839,6 +898,18 @@ export function getDestinationNeedsReview(provider: ProviderCoverage) {
   return provider.destinationNeedsReview ?? [];
 }
 
+export function getSourceNeedsReview(provider: ProviderCoverage) {
+  const review = new Set(provider.sourceNeedsReview ?? []);
+
+  if (provider.mode === "Partial automated adapter") {
+    for (const group of ["campaigns", "templates", "automations", "segments", "suppressions"]) {
+      review.add(group);
+    }
+  }
+
+  return canonicalGroups.filter((group) => provider.supportedGroups.includes(group) && review.has(group));
+}
+
 export function getDestinationCoverage(provider: ProviderCoverage) {
   const importable = new Set(getDestinationGroups(provider));
   return {
@@ -852,15 +923,11 @@ export function getDestinationCoverage(provider: ProviderCoverage) {
 export function getCoverageMatrix(provider: ProviderCoverage) {
   const supported = new Set(provider.supportedGroups);
   const unsupportedGroups = canonicalGroups.filter((group) => !supported.has(group));
-  const needsReview = provider.mode === "Partial automated adapter"
-    ? provider.supportedGroups.filter((group) => ["campaigns", "templates", "automations", "segments", "suppressions"].includes(group))
-    : provider.limitations
-      ? [provider.limitations]
-      : [];
 
   return {
     canMigrate: canonicalGroups.filter((group) => supported.has(group)),
-    needsReview,
+    needsReview: getSourceNeedsReview(provider),
+    reviewNotes: provider.limitations ? [provider.limitations] : [],
     cannotMigrate: [...unsupportedGroups, ...universalCannotMigrate],
   };
 }

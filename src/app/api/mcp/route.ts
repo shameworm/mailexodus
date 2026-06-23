@@ -12,7 +12,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "mailexodus", version: "0.1.0" };
+const SERVER_INFO = { name: "mailexodus", version: "1.0.0" };
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
